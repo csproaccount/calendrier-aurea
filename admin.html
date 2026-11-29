@@ -311,8 +311,10 @@ const SB_URL='https://lfhpmtmomxtkojksejbw.supabase.co', SB_KEY='sb_publishable_
 const $app=document.getElementById('app'), $who=document.getElementById('who');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const ERRS={bad:'Mot de passe administrateur incorrect.',blocked:"Trop d'essais. Réessayez dans 10 minutes.",deja_inscrit:'Ce prénom et ce nom existent déjà.',nom_requis:'Prénom et nom requis.',trop_court:'Mot de passe trop court (8 caractères minimum).',introuvable:'Introuvable.'};
+const ERRS={bad:'Mot de passe administrateur incorrect.',blocked:"Trop d'essais. Réessayez dans 10 minutes.",deja_inscrit:'Ce prénom existe déjà : choisissez-en un autre (par exemple avec l\'initiale du nom : Julie M).',nom_requis:'Prénom requis.',trop_court:'Mot de passe trop court (8 caractères minimum).',introuvable:'Introuvable.'};
 const calm=true;
+const LN='A';   // nom de famille interne : seul le prénom est demandé
+const cleanName=n=>String(n??'').replace(/\s+A\.?$/,'');
 const A={pwd:null,tab:'players'};
 async function rpc(fn,args){
   const h={'Content-Type':'application/json',apikey:SB_KEY}; if(!SB_KEY.startsWith('sb_')) h.Authorization='Bearer '+SB_KEY;
@@ -356,15 +358,15 @@ async function vPlayers(){
   let r; try{r=await adm('aurea_admin_players');}catch(e){return;}
   const P=r.players;
   pane().innerHTML=`<div class="card"><h2 class="s">Participants (${P.length})</h2>
-  <form id="add" class="grid3" style="align-items:end;margin-bottom:6px"><div><label for="af">Prénom</label><input type="text" id="af" maxlength="40"></div><div><label for="al">Nom</label><input type="text" id="al" maxlength="40"></div><div><button class="btn" type="submit">Ajouter</button></div></form>
+  <form id="add" class="grid2" style="align-items:end;margin-bottom:6px"><div><label for="af">Prénom</label><input type="text" id="af" maxlength="40"></div><div><button class="btn" type="submit">Ajouter</button></div></form>
   <div id="addmsg"></div>
   <div class="scroll"><table class="t"><thead><tr><th>Participant</th><th>Inscrit le</th><th class="n">Points</th><th class="n">Réponses</th><th class="n">Photos</th><th>Actions</th></tr></thead><tbody>
-  ${P.map(p=>`<tr data-id="${p.id}"><td>${esc(p.first_name)} ${esc(p.last_name)}</td><td>${fmtD(p.created_at)}</td><td class="n">${p.points}</td><td class="n">${p.answered}</td><td class="n">${p.photos}</td>
+  ${P.map(p=>`<tr data-id="${p.id}"><td>${esc(p.first_name)}</td><td>${fmtD(p.created_at)}</td><td class="n">${p.points}</td><td class="n">${p.answered}</td><td class="n">${p.photos}</td>
    <td><div class="acts"><button class="sm prime" data-a="reset">Réinitialiser le mot de passe</button><button class="sm" data-a="reveal">Voir le mot de passe</button><button class="sm danger" data-a="del">Supprimer</button></div><div class="slot"></div></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Aucun participant pour le moment.</td></tr>'}
   </tbody></table></div>
   <p class="muted">Mot de passe perdu : la <b>réinitialisation</b> est l'option la plus sûre (l'ancien mot de passe n'est jamais affiché, un nouveau est généré et montré une seule fois). « Voir le mot de passe » demande de ressaisir votre mot de passe administrateur et ne montre qu'un participant à la fois.</p></div>`;
   document.getElementById('add').onsubmit=async ev=>{ev.preventDefault();
-    try{const j=await adm('aurea_admin_add_player',{p_first:document.getElementById('af').value,p_last:document.getElementById('al').value});
+    try{const j=await adm('aurea_admin_add_player',{p_first:document.getElementById('af').value.trim().replace(/\s+/g,' '),p_last:LN});
       if(j.error){msg('addmsg',ERRS[j.error]||j.error);return;}
       await vPlayers(); const m=document.getElementById('addmsg'); m.innerHTML=`<div class="hl">Participant ajouté. Mot de passe (affiché une seule fois) : <span class="secret">${esc(j.password)}</span></div>`;
     }catch(e){msg('addmsg',e.message);}};
@@ -415,13 +417,24 @@ async function vQuestions(){
   let r; try{r=await adm('aurea_admin_questions');}catch(e){return;}
   const Q=r.questions;
   pane().innerHTML=`<div class="card"><h2 class="s">Questions (${Q.length})</h2>
-  <div class="acts" style="margin-bottom:12px"><button class="sm prime" id="new">Ajouter une case</button>
+  <div class="acts" style="margin-bottom:12px"><button class="sm prime" id="new">Ajouter une case</button><button class="sm" id="imp" type="button">Importer un fichier de cases (JSON)</button><input type="file" id="impf" accept=".json,application/json" hidden>
   <form id="sh" class="acts" style="align-items:center"><input type="number" id="shd" value="0" style="width:90px;min-height:36px"><button class="sm" type="submit">Décaler toutes les dates (jours)</button></form><span id="shm"></span></div>
   <div id="edit"></div>
   <div class="scroll"><table class="t"><thead><tr><th>Date</th><th>Type</th><th>Texte</th><th>Réponse</th><th></th></tr></thead><tbody>
   ${Q.map(q=>`<tr data-id="${q.id}"><td>${fmtQD(q.q_date)}${q.open_until&&q.open_until>q.q_date?'<br><span class="muted">jusqu\'au '+fmtQD(q.open_until)+'</span>':''}</td><td>${TYPES[q.case_type]}${q.extra?' (grille)':''}${q.multiplier>1?' ×'+q.multiplier:''}${q.speed?' ⚡':''}</td><td>${esc(q.question.slice(0,90))}${q.question.length>90?'…':''}</td><td>${esc(q.answer_label)}</td>
   <td><div class="acts"><button class="sm" data-a="e">Modifier</button><button class="sm danger" data-a="d">Supprimer</button></div></td></tr>`).join('')}
   </tbody></table></div></div>`;
+  document.getElementById('imp').onclick=()=>document.getElementById('impf').click();
+  document.getElementById('impf').onchange=async ev=>{const f=ev.target.files[0]; ev.target.value=''; if(!f)return;
+    let arr; try{arr=JSON.parse(await f.text()); if(!Array.isArray(arr)||!arr.length) throw 0;}catch(_){alert('Fichier invalide : un tableau JSON de cases est attendu.');return;}
+    if(!confirm('Importer '+arr.length+' cases ? Les '+Q.length+' cases actuelles seront REMPLACÉES et leurs réponses supprimées. Les participants et les photos sont conservés.'))return;
+    const btn=document.getElementById('imp'); btn.disabled=true; let n=0;
+    try{
+      for(const q of arr){ q.id=null; await adm('aurea_admin_question_save',{p_q:q}); n++; btn.textContent='Import '+n+'/'+arr.length+'…'; }
+      for(const q of Q){ await adm('aurea_admin_question_delete',{p_id:q.id}); }
+      alert(n+' cases importées.');
+    }catch(e){ alert('Import interrompu après '+n+' case(s) : '+e.message+'\nLes anciennes cases n\'ont pas été supprimées : vérifiez la liste avant de recommencer.'); }
+    vQuestions();};
   document.getElementById('sh').onsubmit=async ev=>{ev.preventDefault();const d=+document.getElementById('shd').value; if(!d||!confirm('Décaler les '+Q.length+' cases de '+d+' jour(s) ?'))return;
     try{await adm('aurea_admin_shift_dates',{p_days:d});vQuestions();}catch(e){msg('shm',e.message);}};
   document.getElementById('new').onclick=()=>form({case_type:'question',kind:'texte',multiplier:1,stake:50,q_date:Q.length?Q[Q.length-1].q_date:'2026-12-01'});
@@ -465,7 +478,7 @@ async function vLb(){
   pane().innerHTML='<div class="card muted">Chargement…</div>';
   let r; try{r=await adm('aurea_admin_leaderboard');}catch(e){return;}
   pane().innerHTML=`<div class="card"><h2 class="s">Classement complet</h2><div class="scroll"><table class="t"><thead><tr><th>Rang</th><th>Participant</th><th class="n">Bonnes rép.</th><th class="n">Photos</th><th class="n">Temps</th><th class="n">Points</th></tr></thead><tbody>
-  ${r.rows.map(x=>`<tr><td>${x.rank}</td><td>${esc(x.name)}</td><td class="n">${x.correct}/${x.answered}</td><td class="n">${x.photos}</td><td class="n">${fmtTot(x.time_ms||0)}</td><td class="n">${x.points}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Aucun participant.</td></tr>'}</tbody></table></div>
+  ${r.rows.map(x=>`<tr><td>${x.rank}</td><td>${esc(cleanName(x.name))}</td><td class="n">${x.correct}/${x.answered}</td><td class="n">${x.photos}</td><td class="n">${fmtTot(x.time_ms||0)}</td><td class="n">${x.points}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Aucun participant.</td></tr>'}</tbody></table></div>
   <p class="muted">Départage : points, puis nombre de bonnes réponses, puis temps cumulé le plus court sur les bonnes réponses.</p></div>`;
 }
 
@@ -474,7 +487,7 @@ async function vPhotos(){
   pane().innerHTML='<div class="card muted">Chargement…</div>';
   let r; try{r=await adm('aurea_admin_photos');}catch(e){return;}
   pane().innerHTML=`<div class="card"><h2 class="s">Photos (${r.photos.length})</h2><div class="scroll"><table class="t"><thead><tr><th>Jour</th><th>Participant</th><th>Envoyée</th><th></th></tr></thead><tbody>
-  ${r.photos.map(p=>`<tr data-id="${p.id}"><td>${fmtQD(p.q_date)}</td><td>${esc(p.name)}</td><td>${fmtD(p.created_at)}</td><td><div class="acts"><button class="sm" data-a="v">Voir</button><button class="sm danger" data-a="d">Supprimer</button></div><div class="slot"></div></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Aucune photo.</td></tr>'}</tbody></table></div>
+  ${r.photos.map(p=>`<tr data-id="${p.id}"><td>${fmtQD(p.q_date)}</td><td>${esc(cleanName(p.name))}</td><td>${fmtD(p.created_at)}</td><td><div class="acts"><button class="sm" data-a="v">Voir</button><button class="sm danger" data-a="d">Supprimer</button></div><div class="slot"></div></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Aucune photo.</td></tr>'}</tbody></table></div>
   <p class="muted">Supprimer une photo retire aussi les points de participation : le joueur peut renvoyer une photo si la case est encore ouverte.</p></div>`;
   pane().querySelectorAll('tr[data-id] button').forEach(b=>b.onclick=async()=>{const tr=b.closest('tr'),id=tr.dataset.id,slot=tr.querySelector('.slot');
     try{ if(b.dataset.a==='v'){const j=await adm('aurea_admin_photo_get',{p_id:id});slot.innerHTML=`<img class="thumb" src="${esc(j.data)}" alt="">`;}
