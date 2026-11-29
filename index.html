@@ -795,7 +795,7 @@ function viewIntro(q){
   const st = S.st;
   $app.innerHTML = `${head(q)}<div class="card">
     <span class="intro-ic glow-ic">${ic(q.case_type === 'bonus' ? 'dice' : 'star')}</span><h1>Prêt·e à découvrir la question ?</h1>
-    ${q.case_type === 'bonus' ? `<div class="note double"><b class="h">Mode Quitte ou Double : ${q.stake} points en jeu</b>Dès que vous découvrez la question, ${q.stake} points sont misés : bonne réponse <b>+${q.stake}</b>, mauvaise réponse <b>−${q.stake}</b>. Ne pas répondre compte aussi comme une mauvaise réponse.</div>` : ''}
+    ${q.case_type === 'bonus' ? `<div class="note double"><b class="h">Mode Quitte ou Double : ${q.stake} points en jeu</b>Dès que vous découvrez la question, ${q.stake} points sont en jeu : bonne réponse <b>+${q.stake}</b>, mauvaise réponse <b>−${q.stake}</b>. Ne pas répondre compte aussi comme une mauvaise réponse.</div>` : ''}
     ${untilNote(q)}
     <div class="note"><b>Une seule réponse possible.</b> Le chronomètre démarre dès que vous découvrez la question${q.speed && q.case_type === 'question' ? ` : plus vous répondez vite, plus vous gagnez de points (jusqu'à +${st.bonus_max} avant multiplicateur, bonus nul après ${q.bonus_window_s} s)` : ''}.
       ${q.multiplier > 1 && q.case_type === 'question' ? `<br>Cette question compte <b>×${q.multiplier}</b>.` : ''}</div>
@@ -942,7 +942,7 @@ function nextTeaser(q){
   const when = day(nx.opens_at) - day(q.opens_at) === 1 ? 'À demain' : 'À bientôt';
   let what;
   if(nx.case_type === 'photo'){ const nb = qs.slice(0, i + 2).filter(x => x.case_type === 'photo').length; what = nb === 1 ? 'ton premier défi photo' : 'un nouveau défi photo'; }
-  else if(nx.case_type === 'bonus') what = 'un quitte ou double : oseras-tu miser ?';
+  else if(nx.case_type === 'bonus') what = 'un quitte ou double : oseras-tu tenter ta chance ?';
   else if(nx.case_type === 'anecdote') what = 'une petite anecdote';
   else if(nx.speed) what = 'un petit jeu où chaque seconde compte !';
   else what = 'une nouvelle question';
@@ -957,8 +957,8 @@ function viewResult(q, r, val){
                       : (ok ? 'Photon capturé avec succès' : 'Réponse incorrecte');
   $app.innerHTML = `<div class="card result ${ok ? 'ok' : 'ko'}">
     <div class="res-head"><div class="res-ic">${ic(ok ? 'check' : 'x')}</div><div><h2>${title}</h2><div class="muted">Répondu en ${fmtSec(r.elapsed_ms)}</div></div></div>
-    <p class="cheer">${bonus ? (ok ? 'Quitte ou double réussi, bravo.' : 'La mise est perdue, ce sera pour une autre fois.') : pick(ok ? OK_MSG : KO_MSG)}</p>
-    ${ok && bonus ? `<div class="break"><div class="tot"><span>Mise gagnée</span><span>+${r.points} pts</span></div></div>` : ok ? `<div class="break">
+    <p class="cheer">${bonus ? (ok ? 'Quitte ou double réussi, bravo.' : 'Ces points sont perdus, ce sera pour une autre fois.') : pick(ok ? OK_MSG : KO_MSG)}</p>
+    ${ok && bonus ? `<div class="break"><div class="tot"><span>Points gagnés</span><span>+${r.points} pts</span></div></div>` : ok ? `<div class="break">
         <div><span>Bonne réponse</span><span>${st.base_points}</span></div>
         ${q.speed ? `<div><span>Bonus de rapidité</span><span>+${r.bonus}</span></div>` : ''}
         ${r.multiplier > 1 ? `<div><span>Multiplicateur</span><span>×${r.multiplier}</span></div>` : ''}
@@ -974,7 +974,7 @@ function viewReview(q){
   const a = q.attempt, c = q.content, rv = q.reveal, done = a && a.answered;
   $app.innerHTML = `${head(q)}<div class="card ${done ? (a.is_correct ? 'result' : 'result ko') : ''}">
     ${done ? `<div class="res-head"><div class="res-ic">${ic(a.is_correct ? 'check' : 'x')}</div><div><h2>${a.is_correct ? `Réussie : +${a.points} pts` : `Incorrecte${q.case_type === 'bonus' ? ` : ${a.points} pts` : ''}`}</h2><div class="muted">Répondu en ${fmtSec(a.elapsed_ms)}</div></div></div>`
-          : `<div class="note"><b>Case verrouillée.</b> Une case ne se joue que le jour même, et il n'est plus possible d'y répondre. La bonne réponse et l'explication restent visibles ci-dessous.${q.case_type === 'bonus' && a ? ` Mise perdue : ${a.points} pts.` : ''}</div>`}
+          : `<div class="note"><b>Case verrouillée.</b> Une case ne se joue que le jour même, et il n'est plus possible d'y répondre. La bonne réponse et l'explication restent visibles ci-dessous.${q.case_type === 'bonus' && a ? ` Points perdus : ${a.points} pts.` : ''}</div>`}
     ${c ? `<div class="qtext" style="margin-top:16px">${esc(c.question)}</div>` : ''}
     ${done ? `<p class="muted">Votre réponse : ${esc(a.answer)}</p>` : ''}
     ${rv ? `<div class="sol"><span class="lbl">Réponse</span>${esc(rv.answer_label)}</div>${rv.explanation ? `<div class="sol"><span class="lbl">Explication technique</span>${esc(rv.explanation)}</div>` : ''}` : ''}
@@ -1233,7 +1233,7 @@ function viewRules(){
     <li>Une fois la période passée, la case est <b>verrouillée</b> : plus de réponse possible, mais la bonne réponse et l'explication restent consultables. Aucun retour en arrière, y compris pour les inscriptions tardives.</li>
     <li>Une bonne réponse rapporte <b>${st.base_points} points</b>.${has(q => q.multiplier > 1) ? ' Les cases <span class="b x3">×3</span> multiplient les points.' : ''}</li>
     ${has(q => q.speed) ? `<li><span class="b sp">${ic('bolt')} Rapidité</span> Le chrono démarre quand vous découvrez la case : plus vite vous répondez, plus le bonus (jusqu'à <b>+${st.bonus_max}</b>) est grand. Mots mêlés, mots croisés et photo-mystère : le plus rapide gagne le plus.</li>` : ''}
-    ${has(q => q.case_type === 'bonus') ? `<li><span class="b bo">${ic('dice')} Quitte ou double</span> Bonne réponse = gros gain, mauvaise réponse (ou pas de réponse une fois la question découverte) = même montant perdu. La mise est annoncée avant la question.</li>` : ''}
+    ${has(q => q.case_type === 'bonus') ? `<li><span class="b bo">${ic('dice')} Quitte ou double</span> Le nombre de points en jeu est annoncé avant la question : bonne réponse, vous gagnez ces points ; mauvaise réponse (ou pas de réponse une fois la question découverte), vous les perdez.</li>` : ''}
     ${has(q => q.case_type === 'anecdote') ? `<li><span class="b an">${ic('bulb')} Anecdote</span> Une note sur l'entreprise, facultative et sans points.</li>` : ''}
     ${has(q => q.case_type === 'photo') ? `<li><span class="b ph">${ic('cam')} Défi photo</span> Envoyez une photo (appareil photo ou galerie)${st.photo_points > 0 ? ` : <b>+${st.photo_points} points de participation</b>` : ', pour le plaisir : ce défi ne rapporte pas de points'}. Elle sera visible de vos collègues dans le pêle-mêle du jour, que vous pouvez télécharger en une image.</li>` : ''}
     <li>Inscrit·e en retard ? Vous démarrez simplement à 0 point, sur les cases encore ouvertes.</li>
