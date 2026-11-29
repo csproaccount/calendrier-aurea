@@ -579,14 +579,14 @@ async function enter(code){ S.code = code; await loadState(); store('aurea_code'
 function eyeBtn(pw){ return e => { const b = e.currentTarget, on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); b.innerHTML = ic(on ? 'eyeoff' : 'eye'); }; }
 
 function lotsBlock(withThanks){
-  const L = [['1er','lots/lot-crepiere.png','Crêpière électrique','Arthur Martin, 1000 W'],
-             ['2e','lots/lot-sac.png','Sac à dos Delsey','Ouvre-bouteille intégré'],
-             ['3e','lots/lot-barbecue.png','Ensemble barbecue','RAJA : tablier, spatule, fourchette, pince, gant']];
+  const L = [['1er','lot-crepiere.png','Crêpière électrique','Arthur Martin, 1000 W'],
+             ['2e','lot-sac.png','Sac à dos Delsey','Ouvre-bouteille intégré'],
+             ['3e','lot-barbecue.png','Ensemble barbecue','RAJA : tablier, spatule, fourchette, pince, gant']];
   return `<div class="lots"><h2>À gagner</h2>
     <p class="muted" style="margin:0">Les trois premiers du classement général remportent un lot. Tous les autres participants recevront une surprise.</p>
     <div class="lotgrid">${L.map(l => `<div class="lot"><span class="rk">${l[0]}</span><img src="${l[1]}" alt="${esc(l[2])}" loading="lazy"><b>${esc(l[2])}</b><span class="d">${esc(l[3])}</span></div>`).join('')}</div>
     <p class="sur">Et une surprise pour chaque participant</p>
-    ${withThanks ? `<div class="thx"><img src="lots/lot-sac-porte.jpg" alt="Le sac à dos porté" loading="lazy"><img src="lots/lot-barbecue-porte.jpg" alt="Le tablier barbecue porté" loading="lazy"></div><p class="muted" style="text-align:center;margin:8px 0 0">Merci à Marc-Antoine et Romain, mannequins d'un jour.</p>` : ''}</div>`;
+    ${withThanks ? `<div class="thx"><img src="lot-sac-porte.jpg" alt="Le sac à dos porté" loading="lazy"><img src="lot-barbecue-porte.jpg" alt="Le tablier barbecue porté" loading="lazy"></div><p class="muted" style="text-align:center;margin:8px 0 0">Merci à Marc-Antoine et Romain, mannequins d'un jour.</p>` : ''}</div>`;
 }
 
 async function viewLogin(msg){
