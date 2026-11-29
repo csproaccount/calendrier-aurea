@@ -241,14 +241,14 @@ tbody tr.me td{background:rgba(232,185,92,.1);color:var(--gold-hi);font-weight:6
 .drop{display:grid;place-items:center;gap:10px;text-align:center;border:1px dashed var(--line-strong);border-radius:14px;padding:22px;background:rgba(255,255,255,.03);margin:14px 0}
 .drop img{max-width:100%;max-height:340px;border-radius:10px}
 input[type=file]{display:none}
-.wall{display:flex;flex-wrap:wrap;justify-content:center;row-gap:22px;padding:30px 4px 64px;isolation:isolate}
-.pol{--r:0deg;--dx:0px;--dy:0px;--z:1;position:relative;z-index:var(--z);width:min(41vw,190px);margin:-2px -8px;padding:9px 9px 8px;background:#F6F3EC;border-radius:3px;box-shadow:0 12px 24px -10px rgba(0,0,0,.75);transform:translate(var(--dx),var(--dy)) rotate(var(--r));transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s;animation:polin .6s cubic-bezier(.16,1,.3,1) both}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;row-gap:22px;padding:30px 4px 64px;isolation:isolate}
+.pol{--r:0deg;--dx:0px;--dy:0px;--z:1;position:relative;z-index:var(--z);width:min(41vw,190px);margin:-2px -8px;padding:8px 8px 4px;background:#F6F3EC;border-radius:3px;box-shadow:0 12px 24px -10px rgba(0,0,0,.75);transform:translate(var(--dx),var(--dy)) rotate(var(--r));transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s;animation:polin .6s cubic-bezier(.16,1,.3,1) both}
 .pol::before{content:"";position:absolute;top:-9px;left:50%;width:52px;height:18px;margin-left:-26px;background:rgba(246,213,142,.55);transform:rotate(calc(var(--r) * -1.4));border-radius:2px;pointer-events:none}
 .pol:hover,.pol:focus-within{transform:translate(0,-6px) rotate(0) scale(1.1);z-index:50;box-shadow:0 22px 36px -12px rgba(0,0,0,.85)}
 @keyframes polin{from{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 24px)) rotate(calc(var(--r) * 2)) scale(.9)}to{opacity:1}}
 .pol .ph{min-height:120px;background:#1b2a3f;overflow:hidden;display:grid;place-items:center;color:#8CA0B8;font-size:12px}
 .pol img{width:100%;height:auto;display:block}
-.pol figcaption{font:600 17px/1.2 var(--serif);color:#26323f;text-align:center;padding:8px 2px 2px}
+.pol figcaption{font:600 17px/1.2 var(--serif);color:#26323f;text-align:center;padding:6px 2px 2px}
 .daysel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .daysel button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text-main);cursor:pointer;font:inherit;font-size:13px}
 .daysel button[aria-pressed=true]{background:rgba(232,185,92,.14);border-color:var(--gold);color:var(--gold-hi)}
@@ -305,6 +305,17 @@ footer .ic{color:var(--gold);width:13px;height:13px}
 .lot b{display:block;color:#F6F8FB;font-weight:600;font-size:14px;line-height:1.25}
 .lot span.d{display:block;color:var(--muted, #9FB0C5);font-size:12px;line-height:1.35;margin-top:3px}
 .lots .sur{margin:14px 0 0;text-align:center;color:var(--gold-hi);font-size:14px}
+.biglots{display:grid;grid-template-columns:1fr;gap:26px;margin-top:22px}
+.biglot{position:relative;text-align:center;padding:18px 12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.biglot:first-child{border-color:rgba(232,185,92,.55);background:rgba(232,185,92,.07)}
+.biglot .rk{white-space:nowrap;position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:1px 14px;border-radius:99px;background:#10233B;border:1px solid rgba(232,185,92,.6);color:var(--gold-hi);font:600 13px/20px var(--sans, Inter, sans-serif);z-index:2}
+.biglot .ph{position:relative;margin:6px auto 10px;max-width:340px;border-radius:12px;overflow:hidden}
+.biglot .ph .main{display:block;width:100%;height:auto}
+.biglot .ph.plain{background:#fff;padding:10px}.biglot .ph.plain .main{max-height:260px;width:auto;margin:0 auto;object-fit:contain}
+.biglot .ph .obj{position:absolute;right:8px;bottom:8px;width:34%;height:auto;padding:5px;border-radius:10px;background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.biglot b{display:block;color:#F6F8FB;font-weight:600;font-size:16px}
+.biglot span.d{display:block;color:var(--muted, #9FB0C5);font-size:13px;margin-top:3px}
+.biglot.lot4{padding:16px 8px}.biglot.lot4 b{color:var(--gold-hi)}
 .thx{display:flex;gap:10px;justify-content:center;margin-top:14px}
 .thx img{width:84px;height:112px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 @media(max-width:560px){.lotgrid{gap:8px}.lot{padding:14px 4px 10px}.lot img{height:84px}.lot b{font-size:12.5px}.lot span.d{font-size:11px}}
@@ -581,14 +592,18 @@ async function enter(code){ S.code = code; await loadState(); store('aurea_code'
 function eyeBtn(pw){ return e => { const b = e.currentTarget, on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); b.innerHTML = ic(on ? 'eyeoff' : 'eye'); }; }
 
 function lotsBlock(withThanks){
-  const L = [['1er lot','lot-crepiere.png','Crêpière électrique Arthur Martin','1000 W'],
-             ['2ème lot','lot-sac.png','Sac à dos Delsey','avec ouvre-bouteille intégré'],
-             ['3ème lot','lot-barbecue.png','Ensemble barbecue RAJA','contient : tablier, spatule, fourchette, pince, gant']];
+  const L = [['1er lot','lot-crepiere.png','Crêpière électrique Arthur Martin','1000 W',null],
+             ['2ème lot','lot-sac.png','Sac à dos Delsey','avec ouvre-bouteille intégré','lot-sac-porte.jpg'],
+             ['3ème lot','lot-barbecue.png','Ensemble barbecue RAJA','contient : tablier, spatule, fourchette, pince, gant','lot-barbecue-porte.jpg']];
+  if(withThanks) return `<div class="lots"><h2>À gagner</h2>
+    <p class="muted" style="margin:0 0 4px">Tout le monde gagne un lot !</p>
+    <div class="biglots">${L.map(l => `<div class="biglot"><span class="rk">${l[0]}</span><div class="ph${l[4] ? '' : ' plain'}">${l[4] ? `<img class="main" src="${l[4]}" alt="${esc(l[2])}, porté" loading="lazy"><img class="obj" src="${l[1]}" alt="${esc(l[2])}" loading="lazy">` : `<img class="main" src="${l[1]}" alt="${esc(l[2])}" loading="lazy">`}</div><b>${esc(l[2])}</b><span class="d">${esc(l[3])}</span></div>`).join('')}
+      <div class="biglot lot4"><span class="rk">Lots suivants</span><b>Des surprises à gagner...</b></div></div>
+    <p class="muted" style="text-align:center;margin:12px 0 0">Merci à Marc-Antoine et Romain, nos mannequins d'un jour !</p></div>`;
   return `<div class="lots"><h2>À gagner</h2>
     <p class="muted" style="margin:0">Tout le monde gagne un lot !</p>
     <div class="lotgrid">${L.map(l => `<div class="lot"><span class="rk">${l[0]}</span><img src="${l[1]}" alt="${esc(l[2])}" loading="lazy"><b>${esc(l[2])}</b><span class="d">${esc(l[3])}</span></div>`).join('')}
-      <div class="lot lot4"><span class="rk">Lots suivants</span><b>Un paquet surprise</b></div></div>
-    ${withThanks ? `<div class="thx"><img src="lot-sac-porte.jpg" alt="Le sac à dos porté" loading="lazy"><img src="lot-barbecue-porte.jpg" alt="Le tablier barbecue porté" loading="lazy"></div><p class="muted" style="text-align:center;margin:8px 0 0">Merci à Marc-Antoine et Romain, mannequins d'un jour.</p>` : ''}</div>`;
+      <div class="lot lot4"><span class="rk">Lots suivants</span><b>Des surprises à gagner...</b></div></div></div>`;
 }
 
 async function viewLogin(msg){
@@ -603,7 +618,7 @@ async function viewLogin(msg){
       <li><span class="ti">${ic('bolt')}</span><span><b>Chaque seconde compte :</b> plus vous répondez vite, plus vous marquez de points.</span></li>
       <li><span class="ti">${ic('dice')}</span><span><b>Des quitte ou double</b> pour les audacieux : gagnez gros... ou perdez tout !</span></li>
       <li><span class="ti">${ic('cam')}</span><span><b>Des défis photo</b> en solo ou en équipe, pour remplir le pêle-mêle de l'entreprise.</span></li>
-      <li><span class="ti">${ic('star')}</span><span><b>Un classement et des lots pour tout le monde :</b> crêpière, sac à dos, ensemble barbecue, puis un paquet surprise pour les suivants.</span></li>
+      <li><span class="ti">${ic('star')}</span><span><b>Un classement et des lots pour tout le monde :</b> crêpière, sac à dos, ensemble barbecue, et des surprises pour les suivants !</span></li>
     </ul></div>`;
   $app.innerHTML = `${hero("Calendrier de l'avent Aurea Technology", reg ? 'Inscrivez-vous pour jouer' : 'Connectez-vous pour jouer')}
   ${launchBlock()}${reg ? teaser + lotsBlock(false) : ''}
@@ -881,13 +896,20 @@ function mountGrid(x, qid){
     mys();
     inputs.forEach(inp => {
       const r = +inp.dataset.r, c = +inp.dataset.c;
-      inp.addEventListener('focus', () => inp.select());
+      const hasH = () => !!(at(r, c + 1) || at(r, c - 1)), hasV = () => !!(at(r + 1, c) || at(r - 1, c));
+      inp.addEventListener('focus', () => { inp.select(); if(hasH() && !hasV()) dir = 'A'; else if(hasV() && !hasH()) dir = 'D'; });
+      inp.addEventListener('pointerdown', () => { if(document.activeElement !== inp && hasH() && hasV()){ const sA = !at(r, c - 1) && at(r, c + 1), sD = !at(r - 1, c) && at(r + 1, c); if(sA && !sD) dir = 'A'; else if(sD && !sA) dir = 'D'; } });
       inp.addEventListener('click', () => { if(document.activeElement === inp && inp._was) dir = dir === 'A' ? 'D' : 'A'; inp._was = true; });
       inp.addEventListener('blur', () => { inp._was = false; });
       inp.addEventListener('input', () => {
         inp.value = inp.value.replace(/[^A-Za-zÀ-ÿ]/g, '').toUpperCase().slice(-1);
         saved[r+','+c] = inp.value; save(); mys();
-        if(inp.value){ const nx = dir === 'A' ? at(r, c + 1) || at(r + 1, c) : at(r + 1, c) || at(r, c + 1); if(nx) nx.focus(); }
+        if(inp.value){
+          const right = at(r, c + 1), down = at(r + 1, c); let nx = null;
+          if(dir === 'A'){ nx = right; if(!nx && down){ nx = down; dir = 'D'; } }
+          else { nx = down; if(!nx && right){ nx = right; dir = 'A'; } }
+          if(nx) nx.focus();
+        }
       });
       inp.addEventListener('keydown', e => {
         const mv = {ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0]}[e.key];
@@ -903,8 +925,8 @@ function mountGrid(x, qid){
 function nextTeaser(q){
   const qs = [...S.st.questions].sort((a, b) => new Date(a.opens_at) - new Date(b.opens_at)), i = qs.findIndex(x => x.id === q.id), nx = qs[i + 1];
   if(!nx) return "C'était la dernière case : merci d'avoir joué ! Rendez-vous au classement pour découvrir les gagnants.";
-  if(nx.status === 'open') return "La case suivante est déjà ouverte : lance-toi !";
   const day = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  if(day(nx.opens_at) === day(q.opens_at)) return "La case suivante est déjà ouverte : lance-toi !";
   const when = day(nx.opens_at) - day(q.opens_at) === 1 ? 'À demain' : 'À bientôt';
   let what;
   if(nx.case_type === 'photo'){ const nb = qs.slice(0, i + 2).filter(x => x.case_type === 'photo').length; what = nb === 1 ? 'ton premier défi photo' : 'un nouveau défi photo'; }
@@ -1152,7 +1174,7 @@ async function viewBoard(){
 function viewRules(){
   const st = S.st, qs = st.questions, h = new Date(qs[0]?.opens_at || Date.now()).getHours();
   const has = f => qs.some(f), wk = has(q => new Date(q.closes_at).getTime() - new Date(q.opens_at).getTime() > 30 * 36e5);
-  document.getElementById('pane').innerHTML = `${lotsBlock(true)}<div class="card rules"><h2>Comment ça marche ?</h2><ul>
+  document.getElementById('pane').innerHTML = `<div class="card rules"><h2>Comment ça marche ?</h2><ul>
     <li>Chaque jour, une nouvelle case s'ouvre à ${h}h et reste jouable <b>jusqu'à minuit</b>${wk ? ', sauf les cases du week-end, qui restent ouvertes <b>jusqu\'au lundi minuit</b> (sans bonus de rapidité)' : ''}.</li>
     <li>Vous jouez <b>seul·e</b> et vous n'avez <b>qu'une seule réponse</b> par case : relisez avant de valider.</li>
     <li>Une fois la période passée, la case est <b>verrouillée</b> : plus de réponse possible, mais la bonne réponse et l'explication restent consultables. Aucun retour en arrière, y compris pour les inscriptions tardives.</li>
@@ -1163,7 +1185,7 @@ function viewRules(){
     ${has(q => q.case_type === 'photo') ? `<li><span class="b ph">${ic('cam')} Défi photo</span> Envoyez une photo (appareil photo ou galerie)${st.photo_points > 0 ? ` : <b>+${st.photo_points} points de participation</b>` : ', pour le plaisir : ce défi ne rapporte pas de points'}. Elle sera visible de vos collègues dans le pêle-mêle du jour, que vous pouvez télécharger en une image.</li>` : ''}
     <li>Inscrit·e en retard ? Vous démarrez simplement à 0 point, sur les cases encore ouvertes.</li>
     <li>En fin de jeu, tout le monde gagne un lot : le 1er du classement général remporte la crêpière, le 2ème le sac à dos, le 3ème l'ensemble barbecue, et tous les suivants un paquet surprise.</li>
-    <li>Les accents et les majuscules n'ont pas d'importance dans vos réponses.</li></ul></div>`;
+    <li>Les accents et les majuscules n'ont pas d'importance dans vos réponses.</li></ul></div>${lotsBlock(true)}`;
 }
 
 /* ---------- démarrage ---------- */
