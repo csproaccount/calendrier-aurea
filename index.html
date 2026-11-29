@@ -241,13 +241,13 @@ tbody tr.me td{background:rgba(232,185,92,.1);color:var(--gold-hi);font-weight:6
 .drop{display:grid;place-items:center;gap:10px;text-align:center;border:1px dashed var(--line-strong);border-radius:14px;padding:22px;background:rgba(255,255,255,.03);margin:14px 0}
 .drop img{max-width:100%;max-height:340px;border-radius:10px}
 input[type=file]{display:none}
-.wall{display:flex;flex-wrap:wrap;justify-content:center;padding:30px 4px 64px;isolation:isolate}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;row-gap:22px;padding:30px 4px 64px;isolation:isolate}
 .pol{--r:0deg;--dx:0px;--dy:0px;--z:1;position:relative;z-index:var(--z);width:min(41vw,190px);margin:-2px -8px;padding:9px 9px 8px;background:#F6F3EC;border-radius:3px;box-shadow:0 12px 24px -10px rgba(0,0,0,.75);transform:translate(var(--dx),var(--dy)) rotate(var(--r));transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s;animation:polin .6s cubic-bezier(.16,1,.3,1) both}
 .pol::before{content:"";position:absolute;top:-9px;left:50%;width:52px;height:18px;margin-left:-26px;background:rgba(246,213,142,.55);transform:rotate(calc(var(--r) * -1.4));border-radius:2px;pointer-events:none}
 .pol:hover,.pol:focus-within{transform:translate(0,-6px) rotate(0) scale(1.1);z-index:50;box-shadow:0 22px 36px -12px rgba(0,0,0,.85)}
 @keyframes polin{from{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 24px)) rotate(calc(var(--r) * 2)) scale(.9)}to{opacity:1}}
-.pol .ph{aspect-ratio:1/1;background:#1b2a3f;overflow:hidden;display:grid;place-items:center;color:#8CA0B8;font-size:12px}
-.pol img{width:100%;height:100%;object-fit:cover;display:block}
+.pol .ph{min-height:120px;background:#1b2a3f;overflow:hidden;display:grid;place-items:center;color:#8CA0B8;font-size:12px}
+.pol img{width:100%;height:auto;display:block}
 .pol figcaption{font:600 17px/1.2 var(--serif);color:#26323f;text-align:center;padding:8px 2px 2px}
 .daysel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .daysel button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text-main);cursor:pointer;font:inherit;font-size:13px}
@@ -292,13 +292,15 @@ footer .ic{color:var(--gold);width:13px;height:13px}
 
 .tab{white-space:nowrap;padding:0 12px}
 
+.next{margin:16px 0 0;padding:12px 14px;border:1px dashed rgba(232,185,92,.5);border-radius:12px;background:rgba(232,185,92,.07);color:var(--gold-hi);font-size:14px;line-height:1.45;text-align:center}
 /* ---- Lots ---- */
 .lots{margin:0 0 18px;padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .lots h2{font:600 26px/1.15 var(--serif);color:#F6F8FB;margin:0 0 6px}
 .lotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .lot{position:relative;text-align:center;padding:14px 8px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
 .lot:first-child{border-color:rgba(232,185,92,.55);background:rgba(232,185,92,.07)}
-.lot .rk{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:1px 12px;border-radius:99px;background:#10233B;border:1px solid rgba(232,185,92,.6);color:var(--gold-hi);font:600 13px/20px var(--sans, Inter, sans-serif)}
+.lot4{grid-column:1/-1;padding:18px 8px 12px}.lot4 b{font-size:15px;color:var(--gold-hi)}
+.lot .rk{white-space:nowrap;position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:1px 12px;border-radius:99px;background:#10233B;border:1px solid rgba(232,185,92,.6);color:var(--gold-hi);font:600 13px/20px var(--sans, Inter, sans-serif)}
 .lot img{display:block;margin:6px auto 8px;width:100%;max-width:150px;height:110px;object-fit:contain}
 .lot b{display:block;color:#F6F8FB;font-weight:600;font-size:14px;line-height:1.25}
 .lot span.d{display:block;color:var(--muted, #9FB0C5);font-size:12px;line-height:1.35;margin-top:3px}
@@ -579,13 +581,13 @@ async function enter(code){ S.code = code; await loadState(); store('aurea_code'
 function eyeBtn(pw){ return e => { const b = e.currentTarget, on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); b.innerHTML = ic(on ? 'eyeoff' : 'eye'); }; }
 
 function lotsBlock(withThanks){
-  const L = [['1er','lot-crepiere.png','Crêpière électrique','Arthur Martin, 1000 W'],
-             ['2e','lot-sac.png','Sac à dos Delsey','Ouvre-bouteille intégré'],
-             ['3e','lot-barbecue.png','Ensemble barbecue','RAJA : tablier, spatule, fourchette, pince, gant']];
+  const L = [['1er lot','lot-crepiere.png','Crêpière électrique Arthur Martin','1000 W'],
+             ['2ème lot','lot-sac.png','Sac à dos Delsey','avec ouvre-bouteille intégré'],
+             ['3ème lot','lot-barbecue.png','Ensemble barbecue RAJA','contient : tablier, spatule, fourchette, pince, gant']];
   return `<div class="lots"><h2>À gagner</h2>
-    <p class="muted" style="margin:0">Les trois premiers du classement général remportent un lot. Tous les autres participants recevront une surprise.</p>
-    <div class="lotgrid">${L.map(l => `<div class="lot"><span class="rk">${l[0]}</span><img src="${l[1]}" alt="${esc(l[2])}" loading="lazy"><b>${esc(l[2])}</b><span class="d">${esc(l[3])}</span></div>`).join('')}</div>
-    <p class="sur">Et une surprise pour chaque participant</p>
+    <p class="muted" style="margin:0">Tout le monde gagne un lot !</p>
+    <div class="lotgrid">${L.map(l => `<div class="lot"><span class="rk">${l[0]}</span><img src="${l[1]}" alt="${esc(l[2])}" loading="lazy"><b>${esc(l[2])}</b><span class="d">${esc(l[3])}</span></div>`).join('')}
+      <div class="lot lot4"><span class="rk">Lots suivants</span><b>Un paquet surprise</b></div></div>
     ${withThanks ? `<div class="thx"><img src="lot-sac-porte.jpg" alt="Le sac à dos porté" loading="lazy"><img src="lot-barbecue-porte.jpg" alt="Le tablier barbecue porté" loading="lazy"></div><p class="muted" style="text-align:center;margin:8px 0 0">Merci à Marc-Antoine et Romain, mannequins d'un jour.</p>` : ''}</div>`;
 }
 
@@ -594,13 +596,14 @@ async function viewLogin(msg){
   if(!S.pub){ try{ S.pub = await rpc('aurea_public', {}); }catch(e){ S.pub = {}; msg = msg || e.message; } }
   const reg = S.mode === 'register', pub = S.pub, needCode = reg && pub.signup_code_required;
   const dl = pub.signup_deadline ? fmt(parseD(pub.signup_deadline), {day:'numeric', month:'long'}) : null;
-  const teaser = `<div class="teaser"><h2>Prêt·e à jouer avec vos collègues ?</h2>
-    <p class="muted" style="margin:0">Du 1er au 15 décembre, une case s'ouvre chaque jour. Quelques minutes suffisent, et c'est facultatif.</p>
+  const teaser = `<div class="teaser"><h2>Prêt·e à relever le défi ?</h2>
+    <p class="muted" style="margin:0">Du 1er au 15 décembre, une nouvelle case s'ouvre chaque jour : cumulez les points, grimpez au classement et tentez de décrocher l'un des lots offerts par l'entreprise. Au programme :</p>
     <ul>
-      <li><span class="ti">${ic('bulb')}</span><span><b>Quiz et petits jeux</b> sur l'entreprise, vos collègues et Noël, faciles et rapides.</span></li>
-      <li><span class="ti">${ic('bolt')}</span><span><b>Plus vous répondez vite, plus vous gagnez de points</b>, avec des cases bonus et un quitte ou double.</span></li>
-      <li><span class="ti">${ic('cam')}</span><span><b>Des défis photo</b> : toutes les photos du jour forment un pêle-mêle collectif.</span></li>
-      <li><span class="ti">${ic('star')}</span><span><b>Un classement</b> et des lots à gagner : crêpière, sac à dos, ensemble barbecue, et une surprise pour chacun.</span></li>
+      <li><span class="ti">${ic('bulb')}</span><span><b>Des quiz et des jeux express</b> pour (re)découvrir l'entreprise et vos collègues.</span></li>
+      <li><span class="ti">${ic('bolt')}</span><span><b>Chaque seconde compte :</b> plus vous répondez vite, plus vous marquez de points.</span></li>
+      <li><span class="ti">${ic('dice')}</span><span><b>Des quitte ou double</b> pour les audacieux : gagnez gros... ou perdez tout !</span></li>
+      <li><span class="ti">${ic('cam')}</span><span><b>Des défis photo</b> en solo ou en équipe, pour remplir le pêle-mêle de l'entreprise.</span></li>
+      <li><span class="ti">${ic('star')}</span><span><b>Un classement et des lots pour tout le monde :</b> crêpière, sac à dos, ensemble barbecue, puis un paquet surprise pour les suivants.</span></li>
     </ul></div>`;
   $app.innerHTML = `${hero("Calendrier de l'avent Aurea Technology", reg ? 'Inscrivez-vous pour jouer' : 'Connectez-vous pour jouer')}
   ${launchBlock()}${reg ? teaser + lotsBlock(false) : ''}
@@ -734,7 +737,7 @@ function viewCalendar(){
     ${qs.some(q => q.speed) ? `<span class="i"><span class="b sp">${ic('bolt')}</span> bonus de rapidité</span>` : ''}
     ${qs.some(q => q.case_type === 'bonus') ? `<span class="i"><span class="b bo">${ic('dice')}</span> quitte ou double</span>` : ''}
     ${qs.some(q => q.case_type === 'anecdote') ? `<span class="i"><span class="b an">${ic('bulb')}</span> anecdote (facultatif, sans points)</span>` : ''}
-    ${qs.some(q => q.case_type === 'photo') ? `<span class="i"><span class="b ph">${ic('cam')}</span> défi photo (+${S.st.photo_points} pts de participation)</span>` : ''}</div>`;
+    ${qs.some(q => q.case_type === 'photo') ? `<span class="i"><span class="b ph">${ic('cam')}</span> défi photo${S.st.photo_points > 0 ? ` (+${S.st.photo_points} pts de participation)` : ''}</span>` : ''}</div>`;
   pane.querySelectorAll('.tile:not([disabled])').forEach(t => t.onclick = () => { const go = () => { S.qid = +t.dataset.id; S.sel = null; render(); }; if(calm){ go(); return; } t.classList.add('flash'); setTimeout(go, 280); });
 }
 
@@ -896,6 +899,22 @@ function mountGrid(x, qid){
   }
 }
 
+
+function nextTeaser(q){
+  const qs = [...S.st.questions].sort((a, b) => new Date(a.opens_at) - new Date(b.opens_at)), i = qs.findIndex(x => x.id === q.id), nx = qs[i + 1];
+  if(!nx) return "C'était la dernière case : merci d'avoir joué ! Rendez-vous au classement pour découvrir les gagnants.";
+  if(nx.status === 'open') return "La case suivante est déjà ouverte : lance-toi !";
+  const day = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  const when = day(nx.opens_at) - day(q.opens_at) === 1 ? 'À demain' : 'À bientôt';
+  let what;
+  if(nx.case_type === 'photo'){ const nb = qs.slice(0, i + 2).filter(x => x.case_type === 'photo').length; what = nb === 1 ? 'ton premier défi photo' : 'un nouveau défi photo'; }
+  else if(nx.case_type === 'bonus') what = 'un quitte ou double : oseras-tu miser ?';
+  else if(nx.case_type === 'anecdote') what = 'une petite anecdote';
+  else if(nx.speed) what = 'un petit jeu où chaque seconde compte !';
+  else what = 'une nouvelle question';
+  return `${when} pour ${what}${/[?!]$/.test(what) ? '' : ' !'}`;
+}
+
 function viewResult(q, r, val){
   setWho();
   if(r.is_correct) setTimeout(() => burst(q.case_type === 'bonus' || q.multiplier > 1 ? 2 : 1), 120);
@@ -912,6 +931,7 @@ function viewResult(q, r, val){
         <div class="tot"><span>Total</span><span>${r.points} pts</span></div></div>` : '<div style="height:8px"></div>'}
     <div class="sol"><span class="lbl">Réponse attendue</span>${esc(r.answer_label)}${!ok && val ? `<br><span class="muted">Votre réponse : ${esc(val)}</span>` : ''}</div>
     ${r.explanation ? `<div class="sol"><span class="lbl">Explication technique</span>${esc(r.explanation)}</div>` : ''}
+    <div class="next">${esc(nextTeaser(q))}</div>
     <div class="cta"><button class="btn" id="home">Retour au calendrier</button></div></div>`;
   document.getElementById('home').onclick = () => { S.qid = null; render(); };
 }
@@ -984,7 +1004,7 @@ function viewPhoto(q){
   $app.innerHTML = `${head(q)}<div class="card"><h1>Défi photo</h1>
     <div class="qtext" style="margin-top:12px">${esc(q.content ? q.content.question : '')}</div>
     ${untilNote(q)}
-    <div class="note">Une seule photo par défi. Participation : <b>+${S.st.photo_points} pts</b>. La photo est réduite sur votre appareil avant l'envoi, ce qui supprime sa position GPS et ses métadonnées.</div>
+    <div class="note">Une seule photo par défi.${S.st.photo_points > 0 ? ` Participation : <b>+${S.st.photo_points} pts</b>.` : ''} La photo est réduite sur votre appareil avant l'envoi, ce qui supprime sa position GPS et ses métadonnées.</div>
     <div class="drop" id="drop"><div class="muted" id="hint">Aucune photo choisie</div>
       <img id="prev" alt="" hidden>
       <div class="acts2"><button type="button" class="btn secondary small" id="cam">${ic('cam')} Prendre une photo</button>
@@ -1016,6 +1036,7 @@ function viewPhoto(q){
       await loadState().catch(() => {}); setWho(); if(!calm) burst(1);
       $app.innerHTML = `<div class="card result ok"><div class="res-head"><div class="res-ic">${ic('check')}</div><div><h2>Photo envoyée</h2><div class="muted">Participation validée : +${r.points} pts</div></div></div>
         <p class="cheer">Merci ! Retrouvez-la dans le pêle-mêle du jour.</p>
+        <div class="next">${esc(nextTeaser(q))}</div>
         <div class="cta"><button class="btn" id="wall">Voir le pêle-mêle</button></div></div>`;
       document.getElementById('wall').onclick = () => { S.qid = null; S.tab = 'wall'; S.wallQ = q.id; render(); };
     }catch(err){ eEl.textContent = err.message; upd(); }
@@ -1088,19 +1109,22 @@ async function viewWall(){
   await refresh(); clearInterval(S.wallT); S.wallT = setInterval(refresh, 15000);
   document.getElementById('dl').onclick = async () => {
     const ids = [...shown].filter(id => S.pc[id]); if(!ids.length) return;
-    const cols = Math.min(4, ids.length), rows = Math.ceil(ids.length / cols), CW = 380, CH = 450, PAD = 60, TOP = 130, SX = CW - 48, SY = CH - 78;
+    const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
+    ids.sort((a, b) => zi(a) - zi(b));
+    const imgs = []; for(const id of ids) imgs.push(await load(S.pc[id]));
+    const CW = 380, PAD = 60, TOP = 130, s = CW - 36;
+    const phs = imgs.map(im => im ? Math.min(Math.round(s * im.height / im.width), 560) : s), cardH = phs.map(h => h + 18 + 76), CH = Math.max(...cardH);
+    const cols = Math.min(4, ids.length), rows = Math.ceil(ids.length / cols), SX = CW - 48, SY = CH - 78;
     const cv = document.createElement('canvas'); cv.width = PAD * 2 + (cols - 1) * SX + CW; cv.height = TOP + (rows - 1) * SY + CH + PAD;
     const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#08121F'); g.addColorStop(1, '#10233B'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
     x.fillStyle = '#F6D58E'; x.font = '600 44px Georgia, serif'; x.textAlign = 'center'; x.fillText('Pêle-mêle du ' + fmt(d, {day:'numeric', month:'long'}) + ' · Aurea Technology', cv.width / 2, 74);
-    const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
-    ids.sort((a, b) => zi(a) - zi(b));
     for(let n = 0; n < ids.length; n++){
-      const cx = PAD + (n % cols) * SX + jx(ids[n]) * .6, cy = TOP + Math.floor(n / cols) * SY + jy(ids[n]) * .6, im = await load(S.pc[ids[n]]);
+      const cx = PAD + (n % cols) * SX + jx(ids[n]) * .6, cy = TOP + Math.floor(n / cols) * SY + jy(ids[n]) * .6, im = imgs[n], H = cardH[n], ph = phs[n];
       x.save(); x.translate(cx + CW / 2, cy + CH / 2); x.rotate(rot(ids[n]) * Math.PI / 180);
-      x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#F6F3EC'; x.fillRect(-CW / 2, -CH / 2, CW, CH); x.shadowColor = 'transparent';
-      const s = CW - 36; x.fillStyle = '#1b2a3f'; x.fillRect(-CW / 2 + 18, -CH / 2 + 18, s, s);
-      if(im){ const k = Math.max(s / im.width, s / im.height), sw = s / k, sh = s / k; x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, -CW / 2 + 18, -CH / 2 + 18, s, s); }
-      x.fillStyle = '#26323f'; x.font = '600 30px Georgia, serif'; x.textAlign = 'center'; x.fillText(names[ids[n]] || '', 0, CH / 2 - 26);
+      x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#F6F3EC'; x.fillRect(-CW / 2, -H / 2, CW, H); x.shadowColor = 'transparent';
+      x.fillStyle = '#1b2a3f'; x.fillRect(-CW / 2 + 18, -H / 2 + 18, s, ph);
+      if(im) x.drawImage(im, -CW / 2 + 18, -H / 2 + 18, s, ph);
+      x.fillStyle = '#26323f'; x.font = '600 30px Georgia, serif'; x.textAlign = 'center'; x.fillText(names[ids[n]] || '', 0, H / 2 - 26);
       x.restore();
     }
     const a = document.createElement('a'); a.download = 'pele-mele-' + q.q_date + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
@@ -1136,9 +1160,9 @@ function viewRules(){
     ${has(q => q.speed) ? `<li><span class="b sp">${ic('bolt')} Rapidité</span> Le chrono démarre quand vous découvrez la case : plus vite vous répondez, plus le bonus (jusqu'à <b>+${st.bonus_max}</b>) est grand. Mots mêlés, mots croisés et photo-mystère : le plus rapide gagne le plus.</li>` : ''}
     ${has(q => q.case_type === 'bonus') ? `<li><span class="b bo">${ic('dice')} Quitte ou double</span> Bonne réponse = gros gain, mauvaise réponse (ou pas de réponse une fois la question découverte) = même montant perdu. La mise est annoncée avant la question.</li>` : ''}
     ${has(q => q.case_type === 'anecdote') ? `<li><span class="b an">${ic('bulb')} Anecdote</span> Une note sur l'entreprise, facultative et sans points.</li>` : ''}
-    ${has(q => q.case_type === 'photo') ? `<li><span class="b ph">${ic('cam')} Défi photo</span> Envoyez une photo (appareil photo ou galerie) : <b>+${st.photo_points} points de participation</b>. Elle sera visible de vos collègues dans le pêle-mêle du jour, que vous pouvez télécharger en une image.</li>` : ''}
+    ${has(q => q.case_type === 'photo') ? `<li><span class="b ph">${ic('cam')} Défi photo</span> Envoyez une photo (appareil photo ou galerie)${st.photo_points > 0 ? ` : <b>+${st.photo_points} points de participation</b>` : ', pour le plaisir : ce défi ne rapporte pas de points'}. Elle sera visible de vos collègues dans le pêle-mêle du jour, que vous pouvez télécharger en une image.</li>` : ''}
     <li>Inscrit·e en retard ? Vous démarrez simplement à 0 point, sur les cases encore ouvertes.</li>
-    <li>En fin de jeu, les trois premiers du classement général remportent respectivement la crêpière, le sac à dos et l'ensemble barbecue. Tous les autres participants recevront une surprise.</li>
+    <li>En fin de jeu, tout le monde gagne un lot : le 1er du classement général remporte la crêpière, le 2ème le sac à dos, le 3ème l'ensemble barbecue, et tous les suivants un paquet surprise.</li>
     <li>Les accents et les majuscules n'ont pas d'importance dans vos réponses.</li></ul></div>`;
 }
 
