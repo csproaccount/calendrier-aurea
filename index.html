@@ -763,7 +763,7 @@ function head(q){
   return `<div class="top-row"><button class="btn secondary small" id="back">${ic('back')} Calendrier</button>
     <div class="qhead" style="margin:0"><b>${fmt(d,{weekday:'long', day:'numeric', month:'long'})}</b>${pills(q, true)}</div></div>`;
 }
-function bindBack(){ document.getElementById('back').onclick = async () => { S.qid = null; try{ await loadState(); }catch(e){} render(); }; }
+function bindBack(){ document.getElementById('back').onclick = async () => { S.replacing = null; S.qid = null; try{ await loadState(); }catch(e){} render(); }; }
 
 function viewQuestion(){
   const q = getQ(S.qid); if(!q){ S.qid = null; return render(); }
@@ -1013,27 +1013,27 @@ function compress(file){
   });
 }
 function viewPhoto(q){
-  const a = q.attempt, c = q.content, done = a && a.answered, closed = q.status === 'closed';
+  const a = q.attempt, c = q.content, done = a && a.answered, closed = q.status === 'closed', repl = S.replacing === q.id && !closed;
   const text = c ? c.question : null;
-  if(done || closed){
+  if((done || closed) && !repl){
     $app.innerHTML = `${head(q)}<div class="card"><h1>Défi photo</h1>
       ${text ? `<div class="qtext" style="margin-top:12px">${esc(text)}</div>` : ''}
       ${done ? `<div class="note"><b>Photo envoyée.</b> Participation validée : +${a.points} pts.</div>` : `<div class="note"><b>Case verrouillée.</b> Le défi ne se joue que le jour même, il n'est plus possible d'envoyer une photo.</div>`}
-      <div class="cta"><button class="btn" id="wall">Voir le pêle-mêle</button></div></div>`;
-    bindBack(); document.getElementById('wall').onclick = () => { S.qid = null; S.tab = 'wall'; S.wallQ = q.id; render(); };
+      <div class="cta"><button class="btn" id="wall">Voir le pêle-mêle</button>${done && !closed ? `<button class="btn secondary" id="repl" style="margin-top:10px">Remplacer ma photo</button>` : ''}</div></div>`;
+    bindBack(); const rb = document.getElementById('repl'); if(rb) rb.onclick = () => { S.replacing = q.id; viewPhoto(q); }; document.getElementById('wall').onclick = () => { S.qid = null; S.tab = 'wall'; S.wallQ = q.id; render(); };
     return;
   }
   $app.innerHTML = `${head(q)}<div class="card"><h1>Défi photo</h1>
     <div class="qtext" style="margin-top:12px">${esc(q.content ? q.content.question : '')}</div>
     ${untilNote(q)}
-    <div class="note">Une seule photo par défi.${S.st.photo_points > 0 ? ` Participation : <b>+${S.st.photo_points} pts</b>.` : ''} La photo est réduite sur votre appareil avant l'envoi, ce qui supprime sa position GPS et ses métadonnées.</div>
+    <div class="note">📱 <b>Photo en format portrait (vertical) de préférence</b> : tiens ton téléphone debout. Une seule photo visible par défi : tu peux la remplacer tant que la case est ouverte.${S.st.photo_points > 0 && !repl ? ` Participation : <b>+${S.st.photo_points} pts</b>.` : ''} La photo est réduite sur votre appareil avant l'envoi, ce qui supprime sa position GPS et ses métadonnées.</div>
     <div class="drop" id="drop"><div class="muted" id="hint">Aucune photo choisie</div>
       <img id="prev" alt="" hidden>
       <div class="acts2"><button type="button" class="btn secondary small" id="cam">${ic('cam')} Prendre une photo</button>
       <label class="btn secondary small" for="file" style="margin:0;width:auto;cursor:pointer">Choisir une photo</label></div>
       <input type="file" id="file" accept="image/*"><input type="file" id="shot" accept="image/*" capture="user"></div>
     <label class="chk"><input type="checkbox" id="cons"> J'accepte que ma photo soit visible des collègues</label>
-    <div class="cta"><button class="btn" id="send" disabled>Envoyer ma photo</button><div class="err" id="e"></div></div></div>`;
+    <div class="cta"><button class="btn" id="send" disabled>${repl ? 'Remplacer ma photo' : 'Envoyer ma photo'}</button><div class="err" id="e"></div></div></div>`;
   bindBack();
   let data = null; const send = document.getElementById('send'), cons = document.getElementById('cons'), eEl = document.getElementById('e');
   const upd = () => { send.disabled = !(data && cons.checked); };
@@ -1055,8 +1055,8 @@ function viewPhoto(q){
     send.disabled = true; eEl.textContent = '';
     try{
       const r = await rpc('aurea_photo_submit', {p_code: S.code, p_qid: q.id, p_data: data, p_consent: cons.checked});
-      await loadState().catch(() => {}); setWho(); if(!calm) burst(1);
-      $app.innerHTML = `<div class="card result ok"><div class="res-head"><div class="res-ic">${ic('check')}</div><div><h2>Photo envoyée</h2><div class="muted">Participation validée : +${r.points} pts</div></div></div>
+      S.replacing = null; if(S.pc && r && r.id) delete S.pc[r.id]; await loadState().catch(() => {}); setWho(); if(!calm) burst(1);
+      $app.innerHTML = `<div class="card result ok"><div class="res-head"><div class="res-ic">${ic('check')}</div><div><h2>${repl ? 'Photo remplacée' : 'Photo envoyée'}</h2><div class="muted">${repl ? 'Ta nouvelle photo est dans le pêle-mêle.' : `Participation validée : +${r.points} pts`}</div></div></div>
         <p class="cheer">Merci ! Retrouvez-la dans le pêle-mêle du jour.</p>
         <div class="next">${esc(nextTeaser(q))}</div>
         <div class="cta"><button class="btn" id="wall">Voir le pêle-mêle</button></div></div>`;
