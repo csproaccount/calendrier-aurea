@@ -259,6 +259,12 @@ input[type=file]{display:none}
 .gwrap{margin:6px 0 16px}
 .wsg{display:grid;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;max-width:420px;margin:0 auto}
 .wc{aspect-ratio:1/1;display:grid;place-items:center;font:600 17px/1 Inter,sans-serif;color:var(--text-main);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:7px;cursor:pointer;padding:0}
+.cropov{position:fixed;inset:0;z-index:300;background:rgba(5,12,24,.88);display:grid;place-items:center;padding:12px;overflow:auto}
+.cropbox{background:var(--surface,#10233B);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;max-width:340px}
+.cropbox h3{margin:0 0 4px;font:600 20px/1.2 var(--serif)}.cropbox p{margin:0 0 12px;font-size:13px}
+.cropf{position:relative;overflow:hidden;margin:0 auto;border-radius:8px;border:2px solid var(--gold);touch-action:none;cursor:grab;background:#000}
+.cropf img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cropz{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px 0;font-size:13px;color:var(--muted,#9FB0C5)}
 .wb{aspect-ratio:1/1;border-radius:7px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 4px,rgba(255,255,255,.07) 4px 8px);border:1px solid var(--line)}
 .wc.on{background:rgba(232,185,92,.3);border-color:var(--gold);color:var(--gold-hi)}
 .wwords{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
@@ -277,6 +283,7 @@ input[type=file]{display:none}
 @media(max-width:560px){.clues{grid-template-columns:1fr}}
 .clues h4{margin:0 0 4px;font:600 11px/16px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .clues div div{margin:0 0 4px;color:var(--text-muted)}
+.clues .cl{cursor:pointer}.clues .cl:hover{color:var(--text-main)}
 .clues b{color:var(--text-main)}
 .note.eco{border-color:rgba(142,197,238,.4);background:rgba(142,197,238,.08)}
 /* ---- Décor ---- */
@@ -884,8 +891,8 @@ function mountGrid(x, qid){
     host.innerHTML = `<div class="xg" id="xg" style="grid-template-columns:repeat(${C},1fr)">${cells.map((row, r) => row.map((cell, c) => !cell ? '<div class="xb"></div>' :
       `<div class="xc ${cell.m ? 'm' : ''}">${cell.n ? `<span class="xn">${cell.n}</span>` : ''}${cell.m ? `<span class="xm">${cell.m}</span>` : ''}<input type="text" maxlength="1" data-r="${r}" data-c="${c}" value="${esc(saved[r+','+c] || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Ligne ${r+1}, colonne ${c+1}"></div>`).join('')).join('')}</div>
       <div class="wrest">Mot mystère : <b id="mys"></b></div>
-      <div class="clues"><div><h4>Horizontalement</h4>${x.across.map(a => `<div><b>${a.n}.</b> ${esc(a.clue)} (${a.len})</div>`).join('')}</div>
-      <div><h4>Verticalement</h4>${x.down.map(a => `<div><b>${a.n}.</b> ${esc(a.clue)} (${a.len})</div>`).join('')}</div></div>`;
+      <div class="clues"><div><h4>Horizontalement</h4>${x.across.map(a => `<div class="cl" data-d="A" data-n="${a.n}"><b>${a.n}.</b> ${esc(a.clue)} (${a.len})</div>`).join('')}</div>
+      <div><h4>Verticalement</h4>${x.down.map(a => `<div class="cl" data-d="D" data-n="${a.n}"><b>${a.n}.</b> ${esc(a.clue)} (${a.len})</div>`).join('')}</div></div>`;
     const inputs = [...host.querySelectorAll('input')], at = (r, c) => host.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
     let dir = 'A';
     const mys = () => {
@@ -896,6 +903,10 @@ function mountGrid(x, qid){
     };
     const ans = document.getElementById('ans'); if(ans) ans.addEventListener('input', () => { ans.dataset.touched = 1; });
     mys();
+    host.querySelectorAll('.cl').forEach(el => el.addEventListener('click', () => {
+      let t = null; cells.forEach((row, r) => row.forEach((cell, c) => { if(cell && cell.n == el.dataset.n) t = at(r, c); }));
+      if(t){ t.focus(); dir = el.dataset.d; }
+    }));
     inputs.forEach(inp => {
       const r = +inp.dataset.r, c = +inp.dataset.c;
       const hasH = () => !!(at(r, c + 1) || at(r, c - 1)), hasV = () => !!(at(r + 1, c) || at(r - 1, c));
@@ -908,8 +919,7 @@ function mountGrid(x, qid){
         saved[r+','+c] = inp.value; save(); mys();
         if(inp.value){
           const right = at(r, c + 1), down = at(r + 1, c); let nx = null;
-          if(dir === 'A'){ nx = right; if(!nx && down){ nx = down; dir = 'D'; } }
-          else { nx = down; if(!nx && right){ nx = right; dir = 'A'; } }
+          nx = dir === 'A' ? right : down;
           if(nx) nx.focus();
         }
       });
@@ -998,6 +1008,44 @@ function viewAnecdote(q){
 }
 
 /* ---------- défi photo ---------- */
+/* ---------- recadrage en portrait (photos en paysage) ---------- */
+function cropPortrait(file){
+  return new Promise(res => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    im.onload = () => {
+      const W = im.naturalWidth, H = im.naturalHeight, VW = 270, VH = 360;
+      const ov = document.createElement('div'); ov.className = 'cropov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Recadrer la photo');
+      ov.innerHTML = `<div class="cropbox"><h3>Recadre ta photo en portrait</h3><p class="muted">Fais glisser la photo pour choisir la partie à garder.</p>
+        <div class="cropf" id="cf" style="width:${VW}px;height:${VH}px"><img id="ci" alt="" src="${url}" draggable="false"></div>
+        <label class="cropz">Zoom <input type="range" id="cz" min="1" max="3" step="0.01" value="1"></label>
+        <div class="acts2"><button type="button" class="btn small" id="c-ok">Valider le recadrage</button><button type="button" class="btn secondary small" id="c-no">Annuler</button></div></div>`;
+      document.body.appendChild(ov);
+      const f = ov.querySelector('#cf'), ci = ov.querySelector('#ci'), z = ov.querySelector('#cz');
+      let zoom = 1, ox = 0, oy = 0;
+      const sc = () => VH / H * zoom;
+      const clamp = () => { const s = sc(); ox = Math.min(0, Math.max(VW - W * s, ox)); oy = Math.min(0, Math.max(VH - H * s, oy)); };
+      const draw = () => { clamp(); const s = sc(); ci.style.width = W * s + 'px'; ci.style.height = H * s + 'px'; ci.style.transform = `translate(${ox}px,${oy}px)`; };
+      ox = (VW - W * sc()) / 2; draw();
+      let st = null;
+      f.addEventListener('pointerdown', e => { st = {x: e.clientX, y: e.clientY, ox, oy}; f.setPointerCapture(e.pointerId); e.preventDefault(); });
+      f.addEventListener('pointermove', e => { if(!st) return; ox = st.ox + e.clientX - st.x; oy = st.oy + e.clientY - st.y; draw(); });
+      f.addEventListener('pointerup', () => { st = null; });
+      z.addEventListener('input', () => { const cxp = (VW / 2 - ox) / sc(), cyp = (VH / 2 - oy) / sc(); zoom = +z.value; ox = VW / 2 - cxp * sc(); oy = VH / 2 - cyp * sc(); draw(); });
+      const close = v => { URL.revokeObjectURL(url); ov.remove(); res(v); };
+      ov.querySelector('#c-no').onclick = () => close(null);
+      ov.querySelector('#c-ok').onclick = () => {
+        const s = sc(), sx = -ox / s, sy = -oy / s, sw = VW / s, sh = VH / s, k = Math.min(1, 960 / sh);
+        const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+        let qy = .8, d = cv.toDataURL('image/jpeg', qy);
+        while(d.length > 380000 && qy > .35){ qy -= .1; d = cv.toDataURL('image/jpeg', qy); }
+        close(d);
+      };
+    };
+    im.src = url;
+  });
+}
 function compress(file){
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), im = new Image();
@@ -1028,7 +1076,7 @@ function viewPhoto(q){
   $app.innerHTML = `${head(q)}<div class="card"><h1>Défi photo</h1>
     <div class="qtext" style="margin-top:12px">${esc(q.content ? q.content.question : '')}</div>
     ${untilNote(q)}
-    <div class="note">📱 <b>Photo en format portrait (vertical) de préférence</b> : tiens ton téléphone debout. Une seule photo visible par défi : tu peux la remplacer tant que la case est ouverte.${S.st.photo_points > 0 && !repl ? ` Participation : <b>+${S.st.photo_points} pts</b>.` : ''} La photo est réduite sur votre appareil avant l'envoi, ce qui supprime sa position GPS et ses métadonnées.</div>
+    <div class="note">📱 <b>Photo en format portrait (vertical)</b> : tiens ton téléphone debout. Si ta photo est en paysage, tu pourras la recadrer. Une seule photo visible par défi : tu peux la remplacer tant que la case est ouverte.${S.st.photo_points > 0 && !repl ? ` Participation : <b>+${S.st.photo_points} pts</b>.` : ''}</div>
     <div class="drop" id="drop"><div class="muted" id="hint">Aucune photo choisie</div>
       <img id="prev" alt="" hidden>
       <div class="acts2"><button type="button" class="btn secondary small" id="cam">${ic('cam')} Prendre une photo</button>
@@ -1043,7 +1091,10 @@ function viewPhoto(q){
   const handle = async f => {
     if(!f) return; eEl.textContent = '';
     document.getElementById('hint').textContent = 'Préparation de la photo…';
-    try{ data = await compress(f); const p = document.getElementById('prev'); p.src = data; p.hidden = false; document.getElementById('hint').textContent = 'Photo prête'; }
+    try{ data = await compress(f);
+      const dm = await new Promise(rs => { const t = new Image(); t.onload = () => rs([t.naturalWidth, t.naturalHeight]); t.onerror = () => rs([0, 1]); t.src = data; });
+      if(dm[0] > dm[1]){ data = await cropPortrait(f); if(!data){ document.getElementById('hint').textContent = 'Aucune photo choisie'; upd(); return; } }
+      const p = document.getElementById('prev'); p.src = data; p.hidden = false; document.getElementById('hint').textContent = 'Photo prête'; }
     catch(err){ data = null; eEl.textContent = err.message; document.getElementById('hint').textContent = 'Aucune photo choisie'; }
     upd();
   };
