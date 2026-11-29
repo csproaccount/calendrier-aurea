@@ -346,7 +346,7 @@ document.getElementById('out').onclick=()=>{A.pwd=null;viewLogin();};
 
 const TABS=[['players','Participants'],['questions','Questions'],['settings','Réglages'],['lb','Classement'],['photos','Photos'],['pwd','Mot de passe']];
 function show(t){A.tab=t;
-  $app.innerHTML=`<div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===t}">${l}</button>`).join('')}</div><div id="pane"></div>`;
+  $app.innerHTML=`<div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===t}">${l}</button>`).join('')}<a class="tab" href="demo.html" target="_blank" rel="noopener" style="text-decoration:none">Voir la démo ↗</a></div><div id="pane"></div>`;
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
   ({players:vPlayers,questions:vQuestions,settings:vSettings,lb:vLb,photos:vPhotos,pwd:vPwd})[t]();
 }
