@@ -258,6 +258,7 @@ input[type=file]{display:none}
 .gwrap{margin:6px 0 16px}
 .wsg{display:grid;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;max-width:420px;margin:0 auto}
 .wc{aspect-ratio:1/1;display:grid;place-items:center;font:600 17px/1 Inter,sans-serif;color:var(--text-main);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:7px;cursor:pointer;padding:0}
+.wb{aspect-ratio:1/1;border-radius:7px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 4px,rgba(255,255,255,.07) 4px 8px);border:1px solid var(--line)}
 .wc.on{background:rgba(232,185,92,.3);border-color:var(--gold);color:var(--gold-hi)}
 .wwords{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .wwords span{font-size:12px;font-weight:600;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--line-strong);color:var(--text-muted)}
@@ -864,7 +865,7 @@ function mountGrid(x, qid){
   const save = () => store(gkey(qid), JSON.stringify(saved));
   if(x.type === 'wordsearch'){
     const n = x.grid.length;
-    host.innerHTML = `<div class="wsg" id="wsg" style="grid-template-columns:repeat(${n},1fr)">${x.grid.map((row, r) => [...row].map((ch, c) => `<button type="button" class="wc ${saved[r+','+c] ? 'on' : ''}" data-k="${r},${c}" tabindex="-1">${esc(ch)}</button>`).join('')).join('')}</div>
+    host.innerHTML = `<div class="wsg" id="wsg" style="grid-template-columns:repeat(${n},1fr)">${x.grid.map((row, r) => [...row].map((ch, c) => ch === '#' ? '<div class="wb" aria-hidden="true"></div>' : `<button type="button" class="wc ${saved[r+','+c] ? 'on' : ''}" data-k="${r},${c}" tabindex="-1">${esc(ch)}</button>`).join('')).join('')}</div>
       <div class="wwords">${x.words.map(w => `<span>${esc(w)}</span>`).join('')}</div>
       <div class="muted">Touche ou glisse le doigt sur les lettres pour surligner un prénom trouvé.</div>
       <div class="wrest">Lettres restantes : <b id="rest"></b></div>`;
@@ -1055,7 +1056,7 @@ function viewPhoto(q){
     send.disabled = true; eEl.textContent = '';
     try{
       const r = await rpc('aurea_photo_submit', {p_code: S.code, p_qid: q.id, p_data: data, p_consent: cons.checked});
-      S.replacing = null; if(S.pc && r && r.id) delete S.pc[r.id]; await loadState().catch(() => {}); setWho(); if(!calm) burst(1);
+      S.replacing = null; S.pc = {}; await loadState().catch(() => {}); setWho(); if(!calm) burst(1);
       $app.innerHTML = `<div class="card result ok"><div class="res-head"><div class="res-ic">${ic('check')}</div><div><h2>${repl ? 'Photo remplacée' : 'Photo envoyée'}</h2><div class="muted">${repl ? 'Ta nouvelle photo est dans le pêle-mêle.' : `Participation validée : +${r.points} pts`}</div></div></div>
         <p class="cheer">Merci ! Retrouvez-la dans le pêle-mêle du jour.</p>
         <div class="next">${esc(nextTeaser(q))}</div>
