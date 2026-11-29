@@ -246,7 +246,8 @@ input[type=file]{display:none}
 .pol::before{content:"";position:absolute;top:-9px;left:50%;width:52px;height:18px;margin-left:-26px;background:rgba(246,213,142,.55);transform:rotate(calc(var(--r) * -1.4));border-radius:2px;pointer-events:none}
 .pol:hover,.pol:focus-within{transform:translate(0,-6px) rotate(0) scale(1.1);z-index:50;box-shadow:0 22px 36px -12px rgba(0,0,0,.85)}
 @keyframes polin{from{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 24px)) rotate(calc(var(--r) * 2)) scale(.9)}to{opacity:1}}
-.pol .ph{min-height:120px;background:#1b2a3f;overflow:hidden;display:grid;place-items:center;color:#8CA0B8;font-size:12px}
+.pol .ph:not(:has(img)){min-height:120px}
+.pol .ph{background:#F6F3EC;overflow:hidden;display:grid;place-items:center;color:#8CA0B8;font-size:12px}
 .pol img{width:100%;height:auto;display:block}
 .pol figcaption{font:600 17px/1.2 var(--serif);color:#26323f;text-align:center;padding:6px 2px 2px}
 .daysel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
