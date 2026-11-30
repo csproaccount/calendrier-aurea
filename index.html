@@ -173,6 +173,8 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .qtext{font:500 24px/1.3 var(--serif);white-space:pre-line;margin:8px 0 22px;color:#F6F8FB}
 @media(min-width:768px){.qtext{font-size:28px}}
 .qimg{max-width:100%;max-height:320px;border-radius:var(--r-sm);margin:0 0 16px;display:block}
+.mys{width:100%;aspect-ratio:4/3;max-height:320px;border-radius:var(--r-sm);margin:0 0 16px;background-repeat:no-repeat;background-color:#10233B;border:1px solid var(--line-strong)}
+.fullph{margin:14px 0 4px}.fullph img{width:100%;max-height:420px;object-fit:contain;border-radius:var(--r-sm);display:block;background:#0a1626}
 .qtext.qsm{font:500 16px/1.5 Inter,system-ui,sans-serif;margin:8px 0 14px}
 .timer{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:500;color:var(--text-muted)}
 .timer .t{font-size:18px;font-variant-numeric:tabular-nums;min-width:56px;color:var(--text-main)}
@@ -409,6 +411,9 @@ const S = { mode: 'login', pub: null, wallQ: null, wallT: null, pc: {}, code: nu
 
 function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
 const okImg = u => !!u && (/^https?:\/\//i.test(u) || /^[\w\-./]+\.(jpe?g|png|webp|gif)$/i.test(u));
+const isMys = c => !!(c && c.extra && c.extra.type === 'mystery' && okImg(c.image_url));
+const mysCrop = c => c.extra.full ? `<img class="qimg" src="${esc(c.image_url)}" alt="Détail de la photo-mystère">` : `<div class="mys" role="img" aria-label="Détail de la photo-mystère" style="background-image:url('${esc(c.image_url)}');background-size:${Math.round((+c.extra.zoom || 3.5) * 100)}%;background-position:${+c.extra.x || 50}% ${+c.extra.y || 50}%"></div>`;
+const mysFull = c => isMys(c) ? `<div class="fullph"><span class="lbl muted">La photo en entier</span><img src="${esc(okImg(c.extra.full) ? c.extra.full : c.image_url)}" alt="Photo-mystère en entier"></div>` : '';
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
@@ -816,14 +821,14 @@ function viewIntro(q){
 function viewPlay(q, c){
   const st = S.st, started = new Date(q.attempt.started_at).getTime();
   const letters = ['A','B','C','D'], fast = q.speed && q.case_type === 'question';
-  const img = okImg(c.image_url) ? `<img class="qimg" src="${esc(c.image_url)}" alt="">` : '';
+  const img = isMys(c) ? mysCrop(c) : okImg(c.image_url) ? `<img class="qimg" src="${esc(c.image_url)}" alt="">` : '';
   const input = c.kind === 'qcm'
     ? `<div class="choices">${(c.choices||[]).map((t,i) => `<button class="choice" data-l="${letters[i]}" aria-pressed="false"><span class="l">${letters[i]}</span><span>${esc(t)}</span></button>`).join('')}</div>`
-    : `${c.extra ? '<div class="gwrap" id="gw"></div>' : ''}<label for="ans">${c.extra ? 'Votre mot mystère' : 'Votre réponse'}</label><input type="text" id="ans" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    : `${c.extra && !isMys(c) ? '<div class="gwrap" id="gw"></div>' : ''}<label for="ans">${c.extra && !isMys(c) ? 'Votre mot mystère' : 'Votre réponse'}</label><input type="text" id="ans" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">`;
   $app.innerHTML = `${head(q)}<div class="card">
     <div class="timer">${ic('clock')}<span class="t" id="tm">00:00</span>
       ${fast ? `<div class="meter"><i id="mt"></i></div><span class="bn" id="bn"></span>` : '<span style="flex:1"></span>'}</div>
-    <div class="qtext ${c.extra ? 'qsm' : ''}">${esc(c.question)}</div>${img}${input}
+    <div class="qtext ${c.extra && !isMys(c) ? 'qsm' : ''}">${esc(c.question)}</div>${img}${input}
     <div class="cta"><button class="btn" id="ok" ${c.kind==='qcm'?'disabled':''}>Valider la réponse (définitif)</button><div class="err" id="e"></div></div></div>`;
   bindBack();
   const tick = () => {
@@ -836,7 +841,7 @@ function viewPlay(q, c){
     }
   };
   tick(); S.timer = setInterval(tick, 250);
-  if(c.extra) mountGrid(c.extra, q.id);
+  if(c.extra && !isMys(c)) mountGrid(c.extra, q.id);
   const ok = document.getElementById('ok');
   if(c.kind === 'qcm'){
     document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
@@ -845,7 +850,7 @@ function viewPlay(q, c){
       ok.disabled = false;
     });
   } else {
-    const inp = document.getElementById('ans'); if(!c.extra) inp.focus();
+    const inp = document.getElementById('ans'); if(!c.extra || isMys(c)) inp.focus();
     inp.onkeydown = e => { if(e.key === 'Enter') ok.click(); };
   }
   ok.onclick = async () => {
@@ -963,6 +968,7 @@ function viewResult(q, r, val){
         ${q.speed ? `<div><span>Bonus de rapidité</span><span>+${r.bonus}</span></div>` : ''}
         ${r.multiplier > 1 ? `<div><span>Multiplicateur</span><span>×${r.multiplier}</span></div>` : ''}
         <div class="tot"><span>Total</span><span>${r.points} pts</span></div></div>` : '<div style="height:8px"></div>'}
+    ${mysFull(q.content)}
     <div class="sol"><span class="lbl">Réponse attendue</span>${esc(r.answer_label)}${!ok && val ? `<br><span class="muted">Votre réponse : ${esc(val)}</span>` : ''}</div>
     ${r.explanation ? `<div class="sol"><span class="lbl">Explication technique</span>${esc(r.explanation)}</div>` : ''}
     <div class="next">${esc(nextTeaser(q))}</div>
@@ -977,6 +983,7 @@ function viewReview(q){
           : `<div class="note"><b>Case verrouillée.</b> Une case ne se joue que le jour même, et il n'est plus possible d'y répondre. La bonne réponse et l'explication restent visibles ci-dessous.${q.case_type === 'bonus' && a ? ` Points perdus : ${a.points} pts.` : ''}</div>`}
     ${c ? `<div class="qtext" style="margin-top:16px">${esc(c.question)}</div>` : ''}
     ${done ? `<p class="muted">Votre réponse : ${esc(a.answer)}</p>` : ''}
+    ${mysFull(c)}
     ${rv ? `<div class="sol"><span class="lbl">Réponse</span>${esc(rv.answer_label)}</div>${rv.explanation ? `<div class="sol"><span class="lbl">Explication technique</span>${esc(rv.explanation)}</div>` : ''}` : ''}
   </div>`;
   bindBack();
