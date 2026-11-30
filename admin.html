@@ -311,7 +311,7 @@ const SB_URL='https://lfhpmtmomxtkojksejbw.supabase.co', SB_KEY='sb_publishable_
 const $app=document.getElementById('app'), $who=document.getElementById('who');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const ERRS={bad:'Mot de passe administrateur incorrect.',blocked:"Trop d'essais. Réessayez dans 10 minutes.",deja_inscrit:'Ce prénom existe déjà : choisissez-en un autre (par exemple avec l\'initiale du nom : Julie M).',nom_requis:'Prénom requis.',trop_court:'Mot de passe trop court (8 caractères minimum).',introuvable:'Introuvable.'};
+const ERRS={bad:'Mot de passe administrateur incorrect.',blocked:"Trop d'essais. Réessayez dans 10 minutes.",deja_inscrit:'Ce prénom / pseudo est déjà pris ! Choisissez-en un autre.',nom_requis:'Prénom requis.',trop_court:'Mot de passe trop court (8 caractères minimum).',introuvable:'Introuvable.'};
 const calm=true;
 const LN='A';   // nom de famille interne : seul le prénom est demandé
 const cleanName=n=>String(n??'').replace(/\s+A\.?$/,'');
@@ -358,7 +358,7 @@ async function vPlayers(){
   let r; try{r=await adm('aurea_admin_players');}catch(e){return;}
   const P=r.players;
   pane().innerHTML=`<div class="card"><h2 class="s">Participants (${P.length})</h2>
-  <form id="add" class="grid2" style="align-items:end;margin-bottom:6px"><div><label for="af">Prénom</label><input type="text" id="af" maxlength="40"></div><div><button class="btn" type="submit">Ajouter</button></div></form>
+  <form id="add" class="grid2" style="align-items:end;margin-bottom:6px"><div><label for="af">Prénom ou pseudo</label><input type="text" id="af" maxlength="40"></div><div><button class="btn" type="submit">Ajouter</button></div></form>
   <div id="addmsg"></div>
   <div class="scroll"><table class="t"><thead><tr><th>Participant</th><th>Inscrit le</th><th class="n">Points</th><th class="n">Réponses</th><th class="n">Photos</th><th>Actions</th></tr></thead><tbody>
   ${P.map(p=>`<tr data-id="${p.id}"><td>${esc(p.first_name)}</td><td>${fmtD(p.created_at)}</td><td class="n">${p.points}</td><td class="n">${p.answered}</td><td class="n">${p.photos}</td>

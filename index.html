@@ -397,10 +397,10 @@ const ERR = {
   photo_invalide: "Format de photo non reconnu.",
   deja_envoye: "Vous avez déjà envoyé une photo pour ce défi.",
   photo_introuvable: "Photo introuvable.",
-  deja_inscrit: "Ce prénom est déjà pris. Choisissez-en un autre, par exemple en ajoutant l'initiale de votre nom (Julie M).",
+  deja_inscrit: "Ce prénom / pseudo est déjà pris ! Choisissez-en un autre.",
   code_inscription: "Code d'inscription incorrect. Demandez-le à l'organisateur.",
-  nom_requis: "Saisissez votre prénom.",
-  nom_trop_long: "Prénom trop long.",
+  nom_requis: "Saisissez votre prénom ou pseudo.",
+  nom_trop_long: "Prénom ou pseudo trop long.",
   complet: "Les inscriptions sont complètes.",
   valeur_invalide: "Valeur invalide."
 };
@@ -640,7 +640,7 @@ async function viewLogin(msg){
     <h1>${reg ? 'Inscription' : 'Connexion'}</h1>
     <p class="sub">${reg ? `Une seule information : votre prénom. Le jeu est individuel et facultatif.${dl ? ` Inscriptions conseillées avant le ${esc(dl)} à minuit, mais elles restent possibles ensuite : les cases des jours passés seront alors fermées.` : ''}` : 'Saisissez votre prénom et le mot de passe reçu à l\'inscription.'}</p>
     <form id="f" autocomplete="off">
-      <div class="field"><label for="fn">Prénom</label><input type="text" id="fn" maxlength="40" autocomplete="given-name" required></div>
+      <div class="field"><label for="fn">Prénom ou pseudo</label><input type="text" id="fn" maxlength="40" autocomplete="given-name" required></div>
       ${reg ? '' : `<div class="field"><label for="pw">Mot de passe</label><div class="pwrow"><input type="password" id="pw" maxlength="60" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="Ex. K7M2QX9R"><button type="button" class="pweye" id="pwshow" aria-label="Afficher le mot de passe" aria-pressed="false">${ic('eye')}</button></div></div>`}
       ${needCode ? `<div class="field"><label for="sc">Code d'inscription</label><input type="text" id="sc" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="muted" style="margin-top:6px">Ce code vous a été communiqué par l'organisateur.</div></div>` : ''}
       <div class="cta"><button class="btn" id="go" type="submit">${reg ? "Créer mon compte" : 'Entrer'}</button><div class="err" id="e">${esc(msg||'')}</div></div>
@@ -664,7 +664,7 @@ async function viewLogin(msg){
       }
       if(!pw.value.trim()){ eEl.textContent = 'Saisissez votre mot de passe.'; go.disabled = false; pw.focus(); return; }
       const code = await rpc('aurea_login', {p_first: fn, p_last: ln, p_pwd: pw.value});
-      if(!code) throw new Error('Prénom ou mot de passe incorrect.');
+      if(!code) throw new Error('Prénom / pseudo ou mot de passe incorrect.');
       await enter(code);
     }catch(err){ S.code = null; go.disabled = false; eEl.textContent = err.message; }
   };
