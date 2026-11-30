@@ -173,8 +173,6 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .qtext{font:500 24px/1.3 var(--serif);white-space:pre-line;margin:8px 0 22px;color:#F6F8FB}
 @media(min-width:768px){.qtext{font-size:28px}}
 .qimg{max-width:100%;max-height:320px;border-radius:var(--r-sm);margin:0 0 16px;display:block}
-.mys{width:100%;aspect-ratio:4/3;max-height:320px;border-radius:var(--r-sm);margin:0 0 16px;background-repeat:no-repeat;background-color:#10233B;border:1px solid var(--line-strong)}
-.fullph{margin:14px 0 4px}.fullph img{width:100%;max-height:420px;object-fit:contain;border-radius:var(--r-sm);display:block;background:#0a1626}
 .qtext.qsm{font:500 16px/1.5 Inter,system-ui,sans-serif;margin:8px 0 14px}
 .timer{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:500;color:var(--text-muted)}
 .timer .t{font-size:18px;font-variant-numeric:tabular-nums;min-width:56px;color:var(--text-main)}
@@ -243,12 +241,15 @@ tbody tr.me td{background:rgba(232,185,92,.1);color:var(--gold-hi);font-weight:6
 .drop{display:grid;place-items:center;gap:10px;text-align:center;border:1px dashed var(--line-strong);border-radius:14px;padding:22px;background:rgba(255,255,255,.03);margin:14px 0}
 .drop img{max-width:100%;max-height:340px;border-radius:10px}
 input[type=file]{display:none}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px;padding:10px 4px 20px}
-.pol{margin:0;background:#F6F3EC;padding:9px 9px 8px;border-radius:3px;box-shadow:0 10px 22px -10px rgba(0,0,0,.7);transform:rotate(var(--r,0deg));transition:transform .25s}
-.pol:hover{transform:rotate(0) scale(1.04);z-index:2;position:relative}
-.pol .ph{aspect-ratio:1/1;background:#1b2a3f;overflow:hidden;display:grid;place-items:center;color:#8CA0B8;font-size:12px}
-.pol img{width:100%;height:100%;object-fit:cover;display:block}
-.pol figcaption{font:600 17px/1.2 var(--serif);color:#26323f;text-align:center;padding:8px 2px 2px}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;row-gap:22px;padding:30px 4px 64px;isolation:isolate}
+.pol{--r:0deg;--dx:0px;--dy:0px;--z:1;position:relative;z-index:var(--z);width:min(41vw,190px);margin:-2px -8px;padding:8px 8px 4px;background:#F6F3EC;border-radius:3px;box-shadow:0 12px 24px -10px rgba(0,0,0,.75);transform:translate(var(--dx),var(--dy)) rotate(var(--r));transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s;animation:polin .6s cubic-bezier(.16,1,.3,1) both}
+.pol::before{content:"";position:absolute;top:-9px;left:50%;width:52px;height:18px;margin-left:-26px;background:rgba(246,213,142,.55);transform:rotate(calc(var(--r) * -1.4));border-radius:2px;pointer-events:none}
+.pol:hover,.pol:focus-within{transform:translate(0,-6px) rotate(0) scale(1.1);z-index:50;box-shadow:0 22px 36px -12px rgba(0,0,0,.85)}
+@keyframes polin{from{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 24px)) rotate(calc(var(--r) * 2)) scale(.9)}to{opacity:1}}
+.pol .ph:not(:has(img)){min-height:120px}
+.pol .ph{background:#F6F3EC;overflow:hidden;display:grid;place-items:center;color:#8CA0B8;font-size:12px}
+.pol img{width:100%;height:auto;display:block}
+.pol figcaption{font:600 17px/1.2 var(--serif);color:#26323f;text-align:center;padding:6px 2px 2px}
 .daysel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .daysel button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text-main);cursor:pointer;font:inherit;font-size:13px}
 .daysel button[aria-pressed=true]{background:rgba(232,185,92,.14);border-color:var(--gold);color:var(--gold-hi)}
@@ -258,6 +259,13 @@ input[type=file]{display:none}
 .gwrap{margin:6px 0 16px}
 .wsg{display:grid;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;max-width:420px;margin:0 auto}
 .wc{aspect-ratio:1/1;display:grid;place-items:center;font:600 17px/1 Inter,sans-serif;color:var(--text-main);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:7px;cursor:pointer;padding:0}
+.cropov{position:fixed;inset:0;z-index:300;background:rgba(5,12,24,.88);display:grid;place-items:center;padding:12px;overflow:auto}
+.cropbox{background:var(--surface,#10233B);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;max-width:340px}
+.cropbox h3{margin:0 0 4px;font:600 20px/1.2 var(--serif)}.cropbox p{margin:0 0 12px;font-size:13px}
+.cropf{position:relative;overflow:hidden;margin:0 auto;border-radius:8px;border:2px solid var(--gold);touch-action:none;cursor:grab;background:#000}
+.cropf img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cropz{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px 0;font-size:13px;color:var(--muted,#9FB0C5)}
+.wb{aspect-ratio:1/1;border-radius:7px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 4px,rgba(255,255,255,.07) 4px 8px);border:1px solid var(--line)}
 .wc.on{background:rgba(232,185,92,.3);border-color:var(--gold);color:var(--gold-hi)}
 .wwords{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .wwords span{font-size:12px;font-weight:600;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--line-strong);color:var(--text-muted)}
@@ -275,6 +283,7 @@ input[type=file]{display:none}
 @media(max-width:560px){.clues{grid-template-columns:1fr}}
 .clues h4{margin:0 0 4px;font:600 11px/16px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .clues div div{margin:0 0 4px;color:var(--text-muted)}
+.clues .cl{cursor:pointer}.clues .cl:hover{color:var(--text-main)}
 .clues b{color:var(--text-main)}
 .note.eco{border-color:rgba(142,197,238,.4);background:rgba(142,197,238,.08)}
 /* ---- Décor ---- */
@@ -289,6 +298,55 @@ footer{background:#050B14;text-align:center;color:var(--text-muted);font-size:12
 footer .ic{color:var(--gold);width:13px;height:13px}
 @media(max-width:420px){.hero h1{font-size:22px}.hero{padding-right:104px}.who .nm{display:none}.bar{gap:8px;padding:0 12px}.logo img{height:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.st-tw,.tw{opacity:.85!important}}
+
+.tab{white-space:nowrap;padding:0 12px}
+
+.next{margin:16px 0 0;padding:12px 14px;border:1px dashed rgba(232,185,92,.5);border-radius:12px;background:rgba(232,185,92,.07);color:var(--gold-hi);font-size:14px;line-height:1.45;text-align:center}
+/* ---- Lots ---- */
+.lots{margin:0 0 18px;padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.lots h2{font:600 26px/1.15 var(--serif);color:#F6F8FB;margin:0 0 6px}
+.lotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.lot{position:relative;text-align:center;padding:14px 8px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.lot:first-child{border-color:rgba(232,185,92,.55);background:rgba(232,185,92,.07)}
+.lot4{grid-column:1/-1;padding:18px 8px 12px}.lot4 b{font-size:15px;color:var(--gold-hi)}
+.lot .rk{white-space:nowrap;position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:1px 12px;border-radius:99px;background:#10233B;border:1px solid rgba(232,185,92,.6);color:var(--gold-hi);font:600 13px/20px var(--sans, Inter, sans-serif)}
+.lot img{display:block;margin:6px auto 8px;width:100%;max-width:150px;height:110px;object-fit:contain}
+.lot b{display:block;color:#F6F8FB;font-weight:600;font-size:14px;line-height:1.25}
+.lot span.d{display:block;color:var(--muted, #9FB0C5);font-size:12px;line-height:1.35;margin-top:3px}
+.lots .sur{margin:14px 0 0;text-align:center;color:var(--gold-hi);font-size:14px}
+.biglots{display:grid;grid-template-columns:1fr;gap:26px;margin-top:22px}
+.biglot{position:relative;text-align:center;padding:18px 12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.biglot:first-child{border-color:rgba(232,185,92,.55);background:rgba(232,185,92,.07)}
+.biglot .rk{white-space:nowrap;position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:1px 14px;border-radius:99px;background:#10233B;border:1px solid rgba(232,185,92,.6);color:var(--gold-hi);font:600 13px/20px var(--sans, Inter, sans-serif);z-index:2}
+.biglot .ph{position:relative;margin:6px auto 10px;max-width:340px;border-radius:12px;overflow:hidden}
+.biglot .ph .main{display:block;width:100%;height:auto}
+.biglot .ph.plain{background:#fff;padding:10px}.biglot .ph.plain .main{max-height:260px;width:auto;margin:0 auto;object-fit:contain}
+.biglot .ph .obj{position:absolute;right:8px;bottom:8px;width:34%;height:auto;padding:5px;border-radius:10px;background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.biglot b{display:block;color:#F6F8FB;font-weight:600;font-size:16px}
+.biglot span.d{display:block;color:var(--muted, #9FB0C5);font-size:13px;margin-top:3px}
+.biglot.lot4{padding:16px 8px}.biglot.lot4 b{color:var(--gold-hi)}
+.thx{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.thx img{width:84px;height:112px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:560px){.lotgrid{gap:8px}.lot{padding:14px 4px 10px}.lot img{height:84px}.lot b{font-size:12.5px}.lot span.d{font-size:11px}}
+
+/* ---- Compte à rebours, teaser, appareil photo ---- */
+.launch{margin:0 0 18px;padding:18px 20px;text-align:center;border:1px solid rgba(232,185,92,.5);border-radius:var(--r);background:linear-gradient(160deg,rgba(232,185,92,.16),rgba(232,185,92,.04))}
+.launch .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.launch .lc{font:600 34px/1.2 var(--serif);color:#F6F8FB;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+@media(min-width:768px){.launch .lc{font-size:44px}}
+.teaser{margin:0 0 18px;padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.teaser h2{font:600 26px/1.15 var(--serif);color:#F6F8FB;margin:0 0 6px}
+.teaser ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.teaser li{display:flex;gap:12px;align-items:flex-start}
+.teaser li .ti{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(232,185,92,.45);background:rgba(232,185,92,.1);color:var(--gold-hi);font-size:17px}
+.teaser li b{color:#F6F8FB;font-weight:600}
+.acts2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn.small[for]{display:inline-flex}
+.camov{position:fixed;inset:0;z-index:80;background:rgba(4,10,18,.94);display:grid;grid-template-rows:1fr auto;gap:14px;padding:16px;justify-items:center}
+.camov video{max-width:100%;max-height:100%;min-height:0;border-radius:14px;background:#000;object-fit:contain}
+.camov video.mir{transform:scaleX(-1)}
+.camov .cbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+.camov .cbar .btn{width:auto}
 </style>
 </head>
 <body>
@@ -337,19 +395,19 @@ const ERR = {
   photo_invalide: "Format de photo non reconnu.",
   deja_envoye: "Vous avez déjà envoyé une photo pour ce défi.",
   photo_introuvable: "Photo introuvable.",
-  deja_inscrit: "Ce prénom et ce nom sont déjà inscrits. Connectez-vous avec votre mot de passe. Mot de passe perdu : demandez à l'organisateur de le réinitialiser.",
+  deja_inscrit: "Ce prénom est déjà pris. Choisissez-en un autre, par exemple en ajoutant l'initiale de votre nom (Julie M).",
   code_inscription: "Code d'inscription incorrect. Demandez-le à l'organisateur.",
-  nom_requis: "Saisissez votre prénom et votre nom.",
-  nom_trop_long: "Prénom ou nom trop long.",
+  nom_requis: "Saisissez votre prénom.",
+  nom_trop_long: "Prénom trop long.",
   complet: "Les inscriptions sont complètes.",
   valeur_invalide: "Valeur invalide."
 };
+const LN = 'A';                                              // nom de famille interne (non demandé aux joueurs)
+const LAUNCH_AT = new Date('2026-12-01T08:00:00+01:00').getTime();   // ouverture du jeu : 1er décembre, 8 h (heure de Paris)
+const cleanName = n => String(n ?? '').replace(/\s+A\.?$/, '');
 const S = { mode: 'login', pub: null, wallQ: null, wallT: null, pc: {}, code: null, st: null, tab: 'cal', qid: null, sel: null, offset: 0, lb: null, timer: null, cd: null };
 
 function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
-const isMys = c => !!(c && c.extra && c.extra.type === 'mystery' && okImg(c.image_url));
-const mysCrop = c => `<div class="mys" role="img" aria-label="Détail de la photo-mystère" style="background-image:url('${esc(c.image_url)}');background-size:${Math.round((+c.extra.zoom || 3.5) * 100)}%;background-position:${+c.extra.x || 50}% ${+c.extra.y || 50}%"></div>`;
-const mysFull = c => isMys(c) ? `<div class="fullph"><span class="lbl muted">La photo en entier</span><img src="${esc(c.image_url)}" alt="Photo-mystère en entier"></div>` : '';
 const okImg = u => !!u && (/^https?:\/\//i.test(u) || /^[\w\-./]+\.(jpe?g|png|webp|gif)$/i.test(u));
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -499,8 +557,18 @@ const pad = n => String(n).padStart(2, '0');
 const shortOpen = iso => { const d = new Date(iso); return fmt(d, {day:'numeric', month:'short'}).replace('.', '') + ' · ' + d.getHours() + 'h'; };
 
 /* ---------- compte à rebours ---------- */
+const launchLeft = () => LAUNCH_AT - (Date.now() + (S.offset || 0));
+const isPre = () => launchLeft() > 0 && !(S.st && S.st.test_mode);
+const hmsTxt = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 3600)} h ${pad(Math.floor(t % 3600 / 60))} min ${pad(t % 60)} s`; };
+const launchBlock = () => isPre() ? `<div class="launch" role="timer"><div class="lbl">Ouverture du jeu dans</div><div class="lc">${hmsTxt(launchLeft())}</div><div class="muted">Rendez-vous le 1er décembre à 8 h : la première case s'ouvre.</div></div>` : '';
+setInterval(() => {
+  const els = document.querySelectorAll('.lc'), l = launchLeft();
+  els.forEach(e => { e.textContent = hmsTxt(l); });
+  if(l <= 0 && els.length && !S.launchDone){ S.launchDone = true; if(S.code){ loadState().then(() => { if(S.qid == null) render(); }).catch(() => {}); } else viewLogin(); }
+}, 1000);
 function cdText(){
   const st = S.st, now = serverNow();
+  if(isPre()) return "Ouverture le 1er décembre à 8 h";
   const nxt = st.questions.filter(q => q.status === 'locked').map(q => new Date(q.opens_at).getTime()).filter(t => t > now).sort((a, b) => a - b)[0];
   if(nxt){ const m = Math.floor((nxt - now) / 60000); return `Ouverture du flux dans : ${Math.floor(m / 1440)}j ${pad(Math.floor(m % 1440 / 60))}h ${pad(m % 60)}m`; }
   if(st.test_mode) return 'Mode test : toutes les cases sont ouvertes';
@@ -528,21 +596,46 @@ function setWho(){
 function logout(){ clearInterval(S.wallT); store('aurea_code', null); S.code = null; S.st = null; S.qid = null; clearInterval(S.timer); clearInterval(S.cd); $who.hidden = true; viewLogin(); }
 
 /* ---------- accueil : inscription et connexion ---------- */
-const fullName = p => esc(p.first_name) + (p.last_name ? ' ' + esc(p.last_name) : '');
+const fullName = p => esc(p.first_name);
 async function enter(code){ S.code = code; await loadState(); store('aurea_code', code); S.tab = 'cal'; S.qid = null; render(); }
 function eyeBtn(pw){ return e => { const b = e.currentTarget, on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); b.innerHTML = ic(on ? 'eyeoff' : 'eye'); }; }
+
+function lotsBlock(withThanks){
+  const L = [['1er lot','lot-crepiere.png','Crêpière électrique Arthur Martin','1000 W',null],
+             ['2ème lot','lot-sac.png','Sac à dos Delsey','avec ouvre-bouteille intégré','lot-sac-porte.jpg'],
+             ['3ème lot','lot-barbecue.png','Ensemble barbecue RAJA','contient : tablier, spatule, fourchette, pince, gant','lot-barbecue-porte.jpg']];
+  if(withThanks) return `<div class="lots"><h2>À gagner</h2>
+    <p class="muted" style="margin:0 0 4px">Tout le monde gagne un lot !</p>
+    <div class="biglots">${L.map(l => `<div class="biglot"><span class="rk">${l[0]}</span><div class="ph${l[4] ? '' : ' plain'}">${l[4] ? `<img class="main" src="${l[4]}" alt="${esc(l[2])}, porté" loading="lazy"><img class="obj" src="${l[1]}" alt="${esc(l[2])}" loading="lazy">` : `<img class="main" src="${l[1]}" alt="${esc(l[2])}" loading="lazy">`}</div><b>${esc(l[2])}</b><span class="d">${esc(l[3])}</span></div>`).join('')}
+      <div class="biglot lot4"><span class="rk">Lots suivants</span><b>Des surprises à gagner...</b></div></div>
+    <p class="muted" style="text-align:center;margin:12px 0 0">Merci à Marc-Antoine et Romain, nos mannequins d'un jour !</p></div>`;
+  return `<div class="lots"><h2>À gagner</h2>
+    <p class="muted" style="margin:0">Tout le monde gagne un lot !</p>
+    <div class="lotgrid">${L.map(l => `<div class="lot"><span class="rk">${l[0]}</span><img src="${l[1]}" alt="${esc(l[2])}" loading="lazy"><b>${esc(l[2])}</b><span class="d">${esc(l[3])}</span></div>`).join('')}
+      <div class="lot lot4"><span class="rk">Lots suivants</span><b>Des surprises à gagner...</b></div></div></div>`;
+}
+
 async function viewLogin(msg){
   clearInterval(S.timer); clearInterval(S.cd); clearInterval(S.wallT);
   if(!S.pub){ try{ S.pub = await rpc('aurea_public', {}); }catch(e){ S.pub = {}; msg = msg || e.message; } }
   const reg = S.mode === 'register', pub = S.pub, needCode = reg && pub.signup_code_required;
   const dl = pub.signup_deadline ? fmt(parseD(pub.signup_deadline), {day:'numeric', month:'long'}) : null;
+  const teaser = `<div class="teaser"><h2>Prêt·e à relever le défi ?</h2>
+    <p class="muted" style="margin:0">Du 1er au 15 décembre, une nouvelle case s'ouvre chaque jour : cumulez les points, grimpez au classement et tentez de décrocher l'un des lots offerts par l'entreprise. Au programme :</p>
+    <ul>
+      <li><span class="ti">${ic('bulb')}</span><span><b>Des quiz et des jeux express</b> pour (re)découvrir l'entreprise et vos collègues.</span></li>
+      <li><span class="ti">${ic('bolt')}</span><span><b>Chaque seconde compte :</b> plus vous répondez vite, plus vous marquez de points.</span></li>
+      <li><span class="ti">${ic('dice')}</span><span><b>Des quitte ou double</b> pour les audacieux : gagnez gros... ou perdez tout !</span></li>
+      <li><span class="ti">${ic('cam')}</span><span><b>Des défis photo</b> en solo ou en équipe, pour remplir le pêle-mêle de l'entreprise.</span></li>
+      <li><span class="ti">${ic('star')}</span><span><b>Un classement et des lots pour tout le monde :</b> crêpière, sac à dos, ensemble barbecue, et des surprises pour les suivants !</span></li>
+    </ul></div>`;
   $app.innerHTML = `${hero("Calendrier de l'avent Aurea Technology", reg ? 'Inscrivez-vous pour jouer' : 'Connectez-vous pour jouer')}
+  ${launchBlock()}${reg ? teaser + lotsBlock(false) : ''}
   <div class="card center">
     <h1>${reg ? 'Inscription' : 'Connexion'}</h1>
-    <p class="sub">${reg ? `Le jeu est individuel et facultatif : seuls ceux qui s'inscrivent jouent.${dl ? ` Inscriptions conseillées avant le ${esc(dl)} à minuit, mais elles restent possibles ensuite : les cases des jours passés seront alors fermées.` : ''}` : 'Saisissez votre prénom, votre nom et le mot de passe reçu à l\'inscription.'}</p>
+    <p class="sub">${reg ? `Une seule information : votre prénom. Le jeu est individuel et facultatif.${dl ? ` Inscriptions conseillées avant le ${esc(dl)} à minuit, mais elles restent possibles ensuite : les cases des jours passés seront alors fermées.` : ''}` : 'Saisissez votre prénom et le mot de passe reçu à l\'inscription.'}</p>
     <form id="f" autocomplete="off">
-      <div class="row2"><div class="field"><label for="fn">Prénom</label><input type="text" id="fn" maxlength="40" autocomplete="given-name" required></div>
-      <div class="field"><label for="ln">Nom</label><input type="text" id="ln" maxlength="40" autocomplete="family-name" required></div></div>
+      <div class="field"><label for="fn">Prénom</label><input type="text" id="fn" maxlength="40" autocomplete="given-name" required></div>
       ${reg ? '' : `<div class="field"><label for="pw">Mot de passe</label><div class="pwrow"><input type="password" id="pw" maxlength="60" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="Ex. K7M2QX9R"><button type="button" class="pweye" id="pwshow" aria-label="Afficher le mot de passe" aria-pressed="false">${ic('eye')}</button></div></div>`}
       ${needCode ? `<div class="field"><label for="sc">Code d'inscription</label><input type="text" id="sc" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="muted" style="margin-top:6px">Ce code vous a été communiqué par l'organisateur.</div></div>` : ''}
       <div class="cta"><button class="btn" id="go" type="submit">${reg ? "Créer mon compte" : 'Entrer'}</button><div class="err" id="e">${esc(msg||'')}</div></div>
@@ -555,8 +648,8 @@ async function viewLogin(msg){
   const f = document.getElementById('f'), go = document.getElementById('go'), eEl = document.getElementById('e');
   f.onsubmit = async ev => {
     ev.preventDefault(); eEl.textContent = '';
-    const fn = document.getElementById('fn').value.trim(), ln = document.getElementById('ln').value.trim();
-    if(!fn || !ln){ eEl.textContent = ERR.nom_requis; return; }
+    const fn = document.getElementById('fn').value.trim().replace(/\s+/g, ' '), ln = LN;
+    if(!fn){ eEl.textContent = ERR.nom_requis; return; }
     go.disabled = true;
     try{
       if(reg){
@@ -566,7 +659,7 @@ async function viewLogin(msg){
       }
       if(!pw.value.trim()){ eEl.textContent = 'Saisissez votre mot de passe.'; go.disabled = false; pw.focus(); return; }
       const code = await rpc('aurea_login', {p_first: fn, p_last: ln, p_pwd: pw.value});
-      if(!code) throw new Error('Prénom, nom ou mot de passe incorrect.');
+      if(!code) throw new Error('Prénom ou mot de passe incorrect.');
       await enter(code);
     }catch(err){ S.code = null; go.disabled = false; eEl.textContent = err.message; }
   };
@@ -578,7 +671,8 @@ function viewWelcome(r, fn, ln){
     <div class="pass"><div class="muted">Mot de passe</div><div class="pv" id="pv">${esc(r.password)}</div>
       <button class="btn secondary small" id="cp" type="button">Copier</button>
       <div class="nb">Note-le bien : il te servira à chaque connexion.</div></div>
-    <div class="note">Connexion : prénom <b>${esc(fn)}</b>, nom <b>${esc(ln)}</b> et ce mot de passe. En cas de perte, l'organisateur peut en générer un nouveau.</div>
+    <div class="note">Connexion : votre prénom <b>${esc(fn)}</b> et ce mot de passe. En cas de perte, l'organisateur peut en générer un nouveau.</div>
+    ${launchBlock()}
     <div class="cta"><button class="btn" id="start" type="button">J'ai noté mon mot de passe, je commence</button><div class="err" id="e"></div></div></div>`;
   document.getElementById('cp').onclick = async e => {
     const b = e.currentTarget;
@@ -602,6 +696,7 @@ function render(){
   const tabs = [['cal','Calendrier'],...(hasPhoto ? [['wall','Pêle-mêle']] : []),['lb','Classement'],['rules','Règles']];
   $app.innerHTML = `
     ${hero(esc(st.title.replace(/^le\s+/i, '')), esc(cdText()), true)}
+    ${launchBlock()}
     ${st.test_mode ? '<div class="info"><b>Mode test</b> : toutes les cases sont ouvertes et rejouables sans limite de jour. Les scores seront remis à zéro avant le lancement officiel.</div>' : ''}
     <div class="tabs" role="tablist">${tabs.map(([k,l]) => `<button class="tab" role="tab" data-t="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</div>
     <div id="pane"></div>
@@ -666,7 +761,7 @@ function viewCalendar(){
     ${qs.some(q => q.speed) ? `<span class="i"><span class="b sp">${ic('bolt')}</span> bonus de rapidité</span>` : ''}
     ${qs.some(q => q.case_type === 'bonus') ? `<span class="i"><span class="b bo">${ic('dice')}</span> quitte ou double</span>` : ''}
     ${qs.some(q => q.case_type === 'anecdote') ? `<span class="i"><span class="b an">${ic('bulb')}</span> anecdote (facultatif, sans points)</span>` : ''}
-    ${qs.some(q => q.case_type === 'photo') ? `<span class="i"><span class="b ph">${ic('cam')}</span> défi photo (+${S.st.photo_points} pts de participation)</span>` : ''}</div>`;
+    ${qs.some(q => q.case_type === 'photo') ? `<span class="i"><span class="b ph">${ic('cam')}</span> défi photo${S.st.photo_points > 0 ? ` (+${S.st.photo_points} pts de participation)` : ''}</span>` : ''}</div>`;
   pane.querySelectorAll('.tile:not([disabled])').forEach(t => t.onclick = () => { const go = () => { S.qid = +t.dataset.id; S.sel = null; render(); }; if(calm){ go(); return; } t.classList.add('flash'); setTimeout(go, 280); });
 }
 
@@ -677,7 +772,7 @@ function head(q){
   return `<div class="top-row"><button class="btn secondary small" id="back">${ic('back')} Calendrier</button>
     <div class="qhead" style="margin:0"><b>${fmt(d,{weekday:'long', day:'numeric', month:'long'})}</b>${pills(q, true)}</div></div>`;
 }
-function bindBack(){ document.getElementById('back').onclick = async () => { S.qid = null; try{ await loadState(); }catch(e){} render(); }; }
+function bindBack(){ document.getElementById('back').onclick = async () => { S.replacing = null; S.qid = null; try{ await loadState(); }catch(e){} render(); }; }
 
 function viewQuestion(){
   const q = getQ(S.qid); if(!q){ S.qid = null; return render(); }
@@ -700,7 +795,7 @@ function viewIntro(q){
   const st = S.st;
   $app.innerHTML = `${head(q)}<div class="card">
     <span class="intro-ic glow-ic">${ic(q.case_type === 'bonus' ? 'dice' : 'star')}</span><h1>Prêt·e à découvrir la question ?</h1>
-    ${q.case_type === 'bonus' ? `<div class="note double"><b class="h">Mode Quitte ou Double : ${q.stake} points en jeu</b>Dès que vous découvrez la question, ${q.stake} points sont misés : bonne réponse <b>+${q.stake}</b>, mauvaise réponse <b>−${q.stake}</b>. Ne pas répondre compte aussi comme une mauvaise réponse.</div>` : ''}
+    ${q.case_type === 'bonus' ? `<div class="note double"><b class="h">Mode Quitte ou Double : ${q.stake} points en jeu</b>Dès que vous découvrez la question, ${q.stake} points sont en jeu : bonne réponse <b>+${q.stake}</b>, mauvaise réponse <b>−${q.stake}</b>. Ne pas répondre compte aussi comme une mauvaise réponse.</div>` : ''}
     ${untilNote(q)}
     <div class="note"><b>Une seule réponse possible.</b> Le chronomètre démarre dès que vous découvrez la question${q.speed && q.case_type === 'question' ? ` : plus vous répondez vite, plus vous gagnez de points (jusqu'à +${st.bonus_max} avant multiplicateur, bonus nul après ${q.bonus_window_s} s)` : ''}.
       ${q.multiplier > 1 && q.case_type === 'question' ? `<br>Cette question compte <b>×${q.multiplier}</b>.` : ''}</div>
@@ -721,14 +816,14 @@ function viewIntro(q){
 function viewPlay(q, c){
   const st = S.st, started = new Date(q.attempt.started_at).getTime();
   const letters = ['A','B','C','D'], fast = q.speed && q.case_type === 'question';
-  const img = isMys(c) ? mysCrop(c) : okImg(c.image_url) ? `<img class="qimg" src="${esc(c.image_url)}" alt="">` : '';
+  const img = okImg(c.image_url) ? `<img class="qimg" src="${esc(c.image_url)}" alt="">` : '';
   const input = c.kind === 'qcm'
     ? `<div class="choices">${(c.choices||[]).map((t,i) => `<button class="choice" data-l="${letters[i]}" aria-pressed="false"><span class="l">${letters[i]}</span><span>${esc(t)}</span></button>`).join('')}</div>`
-    : `${c.extra && !isMys(c) ? '<div class="gwrap" id="gw"></div>' : ''}<label for="ans">${c.extra && !isMys(c) ? 'Votre mot mystère' : 'Votre réponse'}</label><input type="text" id="ans" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    : `${c.extra ? '<div class="gwrap" id="gw"></div>' : ''}<label for="ans">${c.extra ? 'Votre mot mystère' : 'Votre réponse'}</label><input type="text" id="ans" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">`;
   $app.innerHTML = `${head(q)}<div class="card">
     <div class="timer">${ic('clock')}<span class="t" id="tm">00:00</span>
       ${fast ? `<div class="meter"><i id="mt"></i></div><span class="bn" id="bn"></span>` : '<span style="flex:1"></span>'}</div>
-    <div class="qtext ${c.extra && !isMys(c) ? 'qsm' : ''}">${esc(c.question)}</div>${img}${input}
+    <div class="qtext ${c.extra ? 'qsm' : ''}">${esc(c.question)}</div>${img}${input}
     <div class="cta"><button class="btn" id="ok" ${c.kind==='qcm'?'disabled':''}>Valider la réponse (définitif)</button><div class="err" id="e"></div></div></div>`;
   bindBack();
   const tick = () => {
@@ -741,7 +836,7 @@ function viewPlay(q, c){
     }
   };
   tick(); S.timer = setInterval(tick, 250);
-  if(c.extra && !isMys(c)) mountGrid(c.extra, q.id);
+  if(c.extra) mountGrid(c.extra, q.id);
   const ok = document.getElementById('ok');
   if(c.kind === 'qcm'){
     document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
@@ -750,7 +845,7 @@ function viewPlay(q, c){
       ok.disabled = false;
     });
   } else {
-    const inp = document.getElementById('ans'); if(!c.extra || isMys(c)) inp.focus();
+    const inp = document.getElementById('ans'); if(!c.extra) inp.focus();
     inp.onkeydown = e => { if(e.key === 'Enter') ok.click(); };
   }
   ok.onclick = async () => {
@@ -778,7 +873,7 @@ function mountGrid(x, qid){
   const save = () => store(gkey(qid), JSON.stringify(saved));
   if(x.type === 'wordsearch'){
     const n = x.grid.length;
-    host.innerHTML = `<div class="wsg" id="wsg" style="grid-template-columns:repeat(${n},1fr)">${x.grid.map((row, r) => [...row].map((ch, c) => `<button type="button" class="wc ${saved[r+','+c] ? 'on' : ''}" data-k="${r},${c}" tabindex="-1">${esc(ch)}</button>`).join('')).join('')}</div>
+    host.innerHTML = `<div class="wsg" id="wsg" style="grid-template-columns:repeat(${n},1fr)">${x.grid.map((row, r) => [...row].map((ch, c) => ch === '#' ? '<div class="wb" aria-hidden="true"></div>' : `<button type="button" class="wc ${saved[r+','+c] ? 'on' : ''}" data-k="${r},${c}" tabindex="-1">${esc(ch)}</button>`).join('')).join('')}</div>
       <div class="wwords">${x.words.map(w => `<span>${esc(w)}</span>`).join('')}</div>
       <div class="muted">Touche ou glisse le doigt sur les lettres pour surligner un prénom trouvé.</div>
       <div class="wrest">Lettres restantes : <b id="rest"></b></div>`;
@@ -796,8 +891,8 @@ function mountGrid(x, qid){
     host.innerHTML = `<div class="xg" id="xg" style="grid-template-columns:repeat(${C},1fr)">${cells.map((row, r) => row.map((cell, c) => !cell ? '<div class="xb"></div>' :
       `<div class="xc ${cell.m ? 'm' : ''}">${cell.n ? `<span class="xn">${cell.n}</span>` : ''}${cell.m ? `<span class="xm">${cell.m}</span>` : ''}<input type="text" maxlength="1" data-r="${r}" data-c="${c}" value="${esc(saved[r+','+c] || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Ligne ${r+1}, colonne ${c+1}"></div>`).join('')).join('')}</div>
       <div class="wrest">Mot mystère : <b id="mys"></b></div>
-      <div class="clues"><div><h4>Horizontalement</h4>${x.across.map(a => `<div><b>${a.n}.</b> ${esc(a.clue)} (${esc(a.init || '')}…, ${a.len} lettres)</div>`).join('')}</div>
-      <div><h4>Verticalement</h4>${x.down.map(a => `<div><b>${a.n}.</b> ${esc(a.clue)} (${esc(a.init || '')}…, ${a.len} lettres)</div>`).join('')}</div></div>`;
+      <div class="clues"><div><h4>Horizontalement</h4>${x.across.map(a => `<div class="cl" data-d="A" data-n="${a.n}"><b>${a.n}.</b> ${esc(a.clue)} (${a.len})</div>`).join('')}</div>
+      <div><h4>Verticalement</h4>${x.down.map(a => `<div class="cl" data-d="D" data-n="${a.n}"><b>${a.n}.</b> ${esc(a.clue)} (${a.len})</div>`).join('')}</div></div>`;
     const inputs = [...host.querySelectorAll('input')], at = (r, c) => host.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
     let dir = 'A';
     const mys = () => {
@@ -808,15 +903,25 @@ function mountGrid(x, qid){
     };
     const ans = document.getElementById('ans'); if(ans) ans.addEventListener('input', () => { ans.dataset.touched = 1; });
     mys();
+    host.querySelectorAll('.cl').forEach(el => el.addEventListener('click', () => {
+      let t = null; cells.forEach((row, r) => row.forEach((cell, c) => { if(cell && cell.n == el.dataset.n) t = at(r, c); }));
+      if(t){ t.focus(); dir = el.dataset.d; }
+    }));
     inputs.forEach(inp => {
       const r = +inp.dataset.r, c = +inp.dataset.c;
-      inp.addEventListener('focus', () => inp.select());
+      const hasH = () => !!(at(r, c + 1) || at(r, c - 1)), hasV = () => !!(at(r + 1, c) || at(r - 1, c));
+      inp.addEventListener('focus', () => { inp.select(); if(hasH() && !hasV()) dir = 'A'; else if(hasV() && !hasH()) dir = 'D'; });
+      inp.addEventListener('pointerdown', () => { if(document.activeElement !== inp && hasH() && hasV()){ const sA = !at(r, c - 1) && at(r, c + 1), sD = !at(r - 1, c) && at(r + 1, c); if(sA && !sD) dir = 'A'; else if(sD && !sA) dir = 'D'; } });
       inp.addEventListener('click', () => { if(document.activeElement === inp && inp._was) dir = dir === 'A' ? 'D' : 'A'; inp._was = true; });
       inp.addEventListener('blur', () => { inp._was = false; });
       inp.addEventListener('input', () => {
         inp.value = inp.value.replace(/[^A-Za-zÀ-ÿ]/g, '').toUpperCase().slice(-1);
         saved[r+','+c] = inp.value; save(); mys();
-        if(inp.value){ const nx = dir === 'A' ? at(r, c + 1) || at(r + 1, c) : at(r + 1, c) || at(r, c + 1); if(nx) nx.focus(); }
+        if(inp.value){
+          const right = at(r, c + 1), down = at(r + 1, c); let nx = null;
+          nx = dir === 'A' ? right : down;
+          if(nx) nx.focus();
+        }
       });
       inp.addEventListener('keydown', e => {
         const mv = {ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0]}[e.key];
@@ -828,6 +933,22 @@ function mountGrid(x, qid){
   }
 }
 
+
+function nextTeaser(q){
+  const qs = [...S.st.questions].sort((a, b) => new Date(a.opens_at) - new Date(b.opens_at)), i = qs.findIndex(x => x.id === q.id), nx = qs[i + 1];
+  if(!nx) return "C'était la dernière case : merci d'avoir joué ! Rendez-vous au classement pour découvrir les gagnants.";
+  const day = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  if(day(nx.opens_at) === day(q.opens_at)) return "La case suivante est déjà ouverte : lance-toi !";
+  const when = day(nx.opens_at) - day(q.opens_at) === 1 ? 'À demain' : 'À bientôt';
+  let what;
+  if(nx.case_type === 'photo'){ const nb = qs.slice(0, i + 2).filter(x => x.case_type === 'photo').length; what = nb === 1 ? 'ton premier défi photo' : 'un nouveau défi photo'; }
+  else if(nx.case_type === 'bonus') what = 'un quitte ou double : oseras-tu tenter ta chance ?';
+  else if(nx.case_type === 'anecdote') what = 'une petite anecdote';
+  else if(nx.speed) what = 'un petit jeu où chaque seconde compte !';
+  else what = 'une nouvelle question';
+  return `${when} pour ${what}${/[?!]$/.test(what) ? '' : ' !'}`;
+}
+
 function viewResult(q, r, val){
   setWho();
   if(r.is_correct) setTimeout(() => burst(q.case_type === 'bonus' || q.multiplier > 1 ? 2 : 1), 120);
@@ -836,15 +957,15 @@ function viewResult(q, r, val){
                       : (ok ? 'Photon capturé avec succès' : 'Réponse incorrecte');
   $app.innerHTML = `<div class="card result ${ok ? 'ok' : 'ko'}">
     <div class="res-head"><div class="res-ic">${ic(ok ? 'check' : 'x')}</div><div><h2>${title}</h2><div class="muted">Répondu en ${fmtSec(r.elapsed_ms)}</div></div></div>
-    <p class="cheer">${bonus ? (ok ? 'Quitte ou double réussi, bravo.' : 'La mise est perdue, ce sera pour une autre fois.') : pick(ok ? OK_MSG : KO_MSG)}</p>
-    ${ok && bonus ? `<div class="break"><div class="tot"><span>Mise gagnée</span><span>+${r.points} pts</span></div></div>` : ok ? `<div class="break">
+    <p class="cheer">${bonus ? (ok ? 'Quitte ou double réussi, bravo.' : 'Ces points sont perdus, ce sera pour une autre fois.') : pick(ok ? OK_MSG : KO_MSG)}</p>
+    ${ok && bonus ? `<div class="break"><div class="tot"><span>Points gagnés</span><span>+${r.points} pts</span></div></div>` : ok ? `<div class="break">
         <div><span>Bonne réponse</span><span>${st.base_points}</span></div>
         ${q.speed ? `<div><span>Bonus de rapidité</span><span>+${r.bonus}</span></div>` : ''}
         ${r.multiplier > 1 ? `<div><span>Multiplicateur</span><span>×${r.multiplier}</span></div>` : ''}
         <div class="tot"><span>Total</span><span>${r.points} pts</span></div></div>` : '<div style="height:8px"></div>'}
-    ${mysFull(q.content)}
     <div class="sol"><span class="lbl">Réponse attendue</span>${esc(r.answer_label)}${!ok && val ? `<br><span class="muted">Votre réponse : ${esc(val)}</span>` : ''}</div>
     ${r.explanation ? `<div class="sol"><span class="lbl">Explication technique</span>${esc(r.explanation)}</div>` : ''}
+    <div class="next">${esc(nextTeaser(q))}</div>
     <div class="cta"><button class="btn" id="home">Retour au calendrier</button></div></div>`;
   document.getElementById('home').onclick = () => { S.qid = null; render(); };
 }
@@ -853,10 +974,9 @@ function viewReview(q){
   const a = q.attempt, c = q.content, rv = q.reveal, done = a && a.answered;
   $app.innerHTML = `${head(q)}<div class="card ${done ? (a.is_correct ? 'result' : 'result ko') : ''}">
     ${done ? `<div class="res-head"><div class="res-ic">${ic(a.is_correct ? 'check' : 'x')}</div><div><h2>${a.is_correct ? `Réussie : +${a.points} pts` : `Incorrecte${q.case_type === 'bonus' ? ` : ${a.points} pts` : ''}`}</h2><div class="muted">Répondu en ${fmtSec(a.elapsed_ms)}</div></div></div>`
-          : `<div class="note"><b>Case verrouillée.</b> Une case ne se joue que le jour même, et il n'est plus possible d'y répondre. La bonne réponse et l'explication restent visibles ci-dessous.${q.case_type === 'bonus' && a ? ` Mise perdue : ${a.points} pts.` : ''}</div>`}
+          : `<div class="note"><b>Case verrouillée.</b> Une case ne se joue que le jour même, et il n'est plus possible d'y répondre. La bonne réponse et l'explication restent visibles ci-dessous.${q.case_type === 'bonus' && a ? ` Points perdus : ${a.points} pts.` : ''}</div>`}
     ${c ? `<div class="qtext" style="margin-top:16px">${esc(c.question)}</div>` : ''}
     ${done ? `<p class="muted">Votre réponse : ${esc(a.answer)}</p>` : ''}
-    ${mysFull(c)}
     ${rv ? `<div class="sol"><span class="lbl">Réponse</span>${esc(rv.answer_label)}</div>${rv.explanation ? `<div class="sol"><span class="lbl">Explication technique</span>${esc(rv.explanation)}</div>` : ''}` : ''}
   </div>`;
   bindBack();
@@ -888,6 +1008,44 @@ function viewAnecdote(q){
 }
 
 /* ---------- défi photo ---------- */
+/* ---------- recadrage en portrait (photos en paysage) ---------- */
+function cropPortrait(file){
+  return new Promise(res => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    im.onload = () => {
+      const W = im.naturalWidth, H = im.naturalHeight, VW = 270, VH = 360;
+      const ov = document.createElement('div'); ov.className = 'cropov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Recadrer la photo');
+      ov.innerHTML = `<div class="cropbox"><h3>Recadre ta photo en portrait</h3><p class="muted">Fais glisser la photo pour choisir la partie à garder.</p>
+        <div class="cropf" id="cf" style="width:${VW}px;height:${VH}px"><img id="ci" alt="" src="${url}" draggable="false"></div>
+        <label class="cropz">Zoom <input type="range" id="cz" min="1" max="3" step="0.01" value="1"></label>
+        <div class="acts2"><button type="button" class="btn small" id="c-ok">Valider le recadrage</button><button type="button" class="btn secondary small" id="c-no">Annuler</button></div></div>`;
+      document.body.appendChild(ov);
+      const f = ov.querySelector('#cf'), ci = ov.querySelector('#ci'), z = ov.querySelector('#cz');
+      let zoom = 1, ox = 0, oy = 0;
+      const sc = () => VH / H * zoom;
+      const clamp = () => { const s = sc(); ox = Math.min(0, Math.max(VW - W * s, ox)); oy = Math.min(0, Math.max(VH - H * s, oy)); };
+      const draw = () => { clamp(); const s = sc(); ci.style.width = W * s + 'px'; ci.style.height = H * s + 'px'; ci.style.transform = `translate(${ox}px,${oy}px)`; };
+      ox = (VW - W * sc()) / 2; draw();
+      let st = null;
+      f.addEventListener('pointerdown', e => { st = {x: e.clientX, y: e.clientY, ox, oy}; f.setPointerCapture(e.pointerId); e.preventDefault(); });
+      f.addEventListener('pointermove', e => { if(!st) return; ox = st.ox + e.clientX - st.x; oy = st.oy + e.clientY - st.y; draw(); });
+      f.addEventListener('pointerup', () => { st = null; });
+      z.addEventListener('input', () => { const cxp = (VW / 2 - ox) / sc(), cyp = (VH / 2 - oy) / sc(); zoom = +z.value; ox = VW / 2 - cxp * sc(); oy = VH / 2 - cyp * sc(); draw(); });
+      const close = v => { URL.revokeObjectURL(url); ov.remove(); res(v); };
+      ov.querySelector('#c-no').onclick = () => close(null);
+      ov.querySelector('#c-ok').onclick = () => {
+        const s = sc(), sx = -ox / s, sy = -oy / s, sw = VW / s, sh = VH / s, k = Math.min(1, 960 / sh);
+        const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+        let qy = .8, d = cv.toDataURL('image/jpeg', qy);
+        while(d.length > 380000 && qy > .35){ qy -= .1; d = cv.toDataURL('image/jpeg', qy); }
+        close(d);
+      };
+    };
+    im.src = url;
+  });
+}
 function compress(file){
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), im = new Image();
@@ -905,52 +1063,93 @@ function compress(file){
   });
 }
 function viewPhoto(q){
-  const a = q.attempt, c = q.content, done = a && a.answered, closed = q.status === 'closed';
+  const a = q.attempt, c = q.content, done = a && a.answered, closed = q.status === 'closed', repl = S.replacing === q.id && !closed;
   const text = c ? c.question : null;
-  if(done || closed){
+  if((done || closed) && !repl){
     $app.innerHTML = `${head(q)}<div class="card"><h1>Défi photo</h1>
       ${text ? `<div class="qtext" style="margin-top:12px">${esc(text)}</div>` : ''}
       ${done ? `<div class="note"><b>Photo envoyée.</b> Participation validée : +${a.points} pts.</div>` : `<div class="note"><b>Case verrouillée.</b> Le défi ne se joue que le jour même, il n'est plus possible d'envoyer une photo.</div>`}
-      <div class="cta"><button class="btn" id="wall">Voir le pêle-mêle</button></div></div>`;
-    bindBack(); document.getElementById('wall').onclick = () => { S.qid = null; S.tab = 'wall'; S.wallQ = q.id; render(); };
+      <div class="cta"><button class="btn" id="wall">Voir le pêle-mêle</button>${done && !closed ? `<button class="btn secondary" id="repl" style="margin-top:10px">Remplacer ma photo</button>` : ''}</div></div>`;
+    bindBack(); const rb = document.getElementById('repl'); if(rb) rb.onclick = () => { S.replacing = q.id; viewPhoto(q); }; document.getElementById('wall').onclick = () => { S.qid = null; S.tab = 'wall'; S.wallQ = q.id; render(); };
     return;
   }
   $app.innerHTML = `${head(q)}<div class="card"><h1>Défi photo</h1>
     <div class="qtext" style="margin-top:12px">${esc(q.content ? q.content.question : '')}</div>
     ${untilNote(q)}
-    <div class="note">Une seule photo par défi. Participation : <b>+${S.st.photo_points} pts</b>. La photo est réduite sur votre appareil avant l'envoi, ce qui supprime sa position GPS et ses métadonnées.</div>
+    <div class="note">📱 <b>Photo en format portrait (vertical)</b> : tiens ton téléphone debout. Si ta photo est en paysage, tu pourras la recadrer. Une seule photo visible par défi : tu peux la remplacer tant que la case est ouverte.${S.st.photo_points > 0 && !repl ? ` Participation : <b>+${S.st.photo_points} pts</b>.` : ''}</div>
     <div class="drop" id="drop"><div class="muted" id="hint">Aucune photo choisie</div>
       <img id="prev" alt="" hidden>
-      <label class="btn secondary small" for="file" style="margin:0;width:auto;cursor:pointer">${ic('cam')} Prendre / choisir une photo</label>
-      <input type="file" id="file" accept="image/*"></div>
+      <div class="acts2"><button type="button" class="btn secondary small" id="cam">${ic('cam')} Prendre une photo</button>
+      <label class="btn secondary small" for="file" style="margin:0;width:auto;cursor:pointer">Choisir une photo</label></div>
+      <input type="file" id="file" accept="image/*"><input type="file" id="shot" accept="image/*" capture="user"></div>
     <label class="chk"><input type="checkbox" id="cons"> J'accepte que ma photo soit visible des collègues</label>
-    <div class="cta"><button class="btn" id="send" disabled>Envoyer ma photo</button><div class="err" id="e"></div></div></div>`;
+    <div class="cta"><button class="btn" id="send" disabled>${repl ? 'Remplacer ma photo' : 'Envoyer ma photo'}</button><div class="err" id="e"></div></div></div>`;
   bindBack();
   let data = null; const send = document.getElementById('send'), cons = document.getElementById('cons'), eEl = document.getElementById('e');
   const upd = () => { send.disabled = !(data && cons.checked); };
   cons.onchange = upd;
-  document.getElementById('file').onchange = async e => {
-    const f = e.target.files[0]; if(!f) return; eEl.textContent = '';
+  const handle = async f => {
+    if(!f) return; eEl.textContent = '';
     document.getElementById('hint').textContent = 'Préparation de la photo…';
-    try{ data = await compress(f); const p = document.getElementById('prev'); p.src = data; p.hidden = false; document.getElementById('hint').textContent = 'Photo prête'; }
+    try{ data = await compress(f);
+      const dm = await new Promise(rs => { const t = new Image(); t.onload = () => rs([t.naturalWidth, t.naturalHeight]); t.onerror = () => rs([0, 1]); t.src = data; });
+      if(dm[0] > dm[1]){ data = await cropPortrait(f); if(!data){ document.getElementById('hint').textContent = 'Aucune photo choisie'; upd(); return; } }
+      const p = document.getElementById('prev'); p.src = data; p.hidden = false; document.getElementById('hint').textContent = 'Photo prête'; }
     catch(err){ data = null; eEl.textContent = err.message; document.getElementById('hint').textContent = 'Aucune photo choisie'; }
     upd();
+  };
+  document.getElementById('file').onchange = e => handle(e.target.files[0]);
+  document.getElementById('shot').onchange = e => handle(e.target.files[0]);
+  document.getElementById('cam').onclick = () => {
+    if(matchMedia('(pointer:coarse)').matches){ document.getElementById('shot').click(); return; }   // téléphone : appareil photo natif
+    openCam(handle, msg => { eEl.textContent = msg; });
   };
   send.onclick = async () => {
     send.disabled = true; eEl.textContent = '';
     try{
       const r = await rpc('aurea_photo_submit', {p_code: S.code, p_qid: q.id, p_data: data, p_consent: cons.checked});
-      await loadState().catch(() => {}); setWho(); if(!calm) burst(1);
-      $app.innerHTML = `<div class="card result ok"><div class="res-head"><div class="res-ic">${ic('check')}</div><div><h2>Photo envoyée</h2><div class="muted">Participation validée : +${r.points} pts</div></div></div>
+      S.replacing = null; S.pc = {}; await loadState().catch(() => {}); setWho(); if(!calm) burst(1);
+      $app.innerHTML = `<div class="card result ok"><div class="res-head"><div class="res-ic">${ic('check')}</div><div><h2>${repl ? 'Photo remplacée' : 'Photo envoyée'}</h2><div class="muted">${repl ? 'Ta nouvelle photo est dans le pêle-mêle.' : `Participation validée : +${r.points} pts`}</div></div></div>
         <p class="cheer">Merci ! Retrouvez-la dans le pêle-mêle du jour.</p>
+        <div class="next">${esc(nextTeaser(q))}</div>
         <div class="cta"><button class="btn" id="wall">Voir le pêle-mêle</button></div></div>`;
       document.getElementById('wall').onclick = () => { S.qid = null; S.tab = 'wall'; S.wallQ = q.id; render(); };
     }catch(err){ eEl.textContent = err.message; upd(); }
   };
 }
 
+
+/* ---------- appareil photo intégré (ordinateur) ---------- */
+async function openCam(done, fail){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ fail("L'appareil photo n'est pas disponible sur ce navigateur. Utilisez « Choisir une photo »."); return; }
+  let facing = 'user', stream = null;
+  const ov = document.createElement('div'); ov.className = 'camov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Appareil photo');
+  ov.innerHTML = `<video autoplay playsinline muted></video><div class="cbar"><button type="button" class="btn small" id="c-snap">${ic('cam')} Prendre la photo</button><button type="button" class="btn secondary small" id="c-flip">Changer de caméra</button><button type="button" class="btn secondary small" id="c-x">Annuler</button></div>`;
+  document.body.appendChild(ov);
+  const v = ov.querySelector('video');
+  const stop = () => { if(stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  const close = () => { stop(); ov.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  async function start(){
+    stop();
+    try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: facing, width: {ideal: 1280}}, audio: false}); v.srcObject = stream; v.classList.toggle('mir', facing === 'user'); }
+    catch(e){ close(); fail(e && e.name === 'NotAllowedError' ? "L'accès à la caméra a été refusé. Autorisez-le dans le navigateur, ou utilisez « Choisir une photo »." : "Aucune caméra détectée. Utilisez « Choisir une photo »."); }
+  }
+  ov.querySelector('#c-x').onclick = close;
+  ov.querySelector('#c-flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; start(); };
+  ov.querySelector('#c-snap').onclick = () => {
+    if(!v.videoWidth) return;
+    const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight; cv.getContext('2d').drawImage(v, 0, 0);
+    cv.toBlob(b => { close(); if(b) done(new File([b], 'photo.jpg', {type: 'image/jpeg'})); }, 'image/jpeg', .92);
+  };
+  start(); ov.querySelector('#c-snap').focus();
+}
+
 /* ---------- pêle-mêle ---------- */
-const rot = id => { let h = 0; for(const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 90) / 10 - 4.5).toFixed(1); };
+const hsh = (id, k) => { let h = k * 7919; for(const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return (Math.abs(h) % 1000) / 1000; };
+const rot = id => ((hsh(id, 1) - .5) * 18).toFixed(1);   // -9° à +9°
+const jx = id => Math.round((hsh(id, 2) - .5) * 22), jy = id => Math.round((hsh(id, 3) - .5) * 30), zi = id => 1 + Math.floor(hsh(id, 4) * 6);
 async function viewWall(){
   const pane = document.getElementById('pane');
   const list = S.st.questions.filter(q => q.case_type === 'photo' && q.status !== 'locked');
@@ -969,14 +1168,14 @@ async function viewWall(){
     let w; try{ w = await rpc('aurea_wall', {p_code: S.code, p_qid: q.id}); }catch(e){ return; }
     document.getElementById('wsub').textContent = (w.photos.length ? w.photos.length + (w.photos.length > 1 ? ' photos' : ' photo') : 'Aucune photo pour le moment') + ' · mise à jour automatique';
     for(const p of w.photos){
-      names[p.id] = p.name;
+      names[p.id] = cleanName(p.name);
       if(shown.has(p.id)) continue; shown.add(p.id);
-      const fig = document.createElement('figure'); fig.className = 'pol'; fig.style.setProperty('--r', rot(p.id) + 'deg');
-      fig.innerHTML = `<div class="ph">…</div><figcaption>${esc(p.name)}</figcaption>`; wall.appendChild(fig);
+      const fig = document.createElement('figure'); fig.className = 'pol'; fig.style.setProperty('--r', rot(p.id) + 'deg'); fig.style.setProperty('--dx', jx(p.id) + 'px'); fig.style.setProperty('--dy', jy(p.id) + 'px'); fig.style.setProperty('--z', zi(p.id));
+      fig.innerHTML = `<div class="ph">…</div><figcaption>${esc(cleanName(p.name))}</figcaption>`; wall.appendChild(fig);
       (async () => {
         try{
           if(!S.pc[p.id]) S.pc[p.id] = (await rpc('aurea_photo_get', {p_code: S.code, p_id: p.id})).data;
-          fig.querySelector('.ph').innerHTML = `<img alt="Photo de ${esc(p.name)}" src="${S.pc[p.id]}">`;
+          fig.querySelector('.ph').innerHTML = `<img alt="Photo de ${esc(cleanName(p.name))}" src="${S.pc[p.id]}">`;
           document.getElementById('dl') && (document.getElementById('dl').disabled = false);
         }catch(e){ fig.querySelector('.ph').textContent = 'Indisponible'; }
       })();
@@ -985,18 +1184,22 @@ async function viewWall(){
   await refresh(); clearInterval(S.wallT); S.wallT = setInterval(refresh, 15000);
   document.getElementById('dl').onclick = async () => {
     const ids = [...shown].filter(id => S.pc[id]); if(!ids.length) return;
-    const cols = Math.min(3, ids.length), rows = Math.ceil(ids.length / cols), CW = 380, CH = 450, PAD = 40, TOP = 120;
-    const cv = document.createElement('canvas'); cv.width = PAD + cols * (CW + PAD); cv.height = TOP + rows * (CH + PAD) + 20;
+    const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
+    ids.sort((a, b) => zi(a) - zi(b));
+    const imgs = []; for(const id of ids) imgs.push(await load(S.pc[id]));
+    const CW = 380, PAD = 60, TOP = 130, s = CW - 36;
+    const phs = imgs.map(im => im ? Math.min(Math.round(s * im.height / im.width), 560) : s), cardH = phs.map(h => h + 18 + 76), CH = Math.max(...cardH);
+    const cols = Math.min(4, ids.length), rows = Math.ceil(ids.length / cols), SX = CW - 48, SY = CH - 78;
+    const cv = document.createElement('canvas'); cv.width = PAD * 2 + (cols - 1) * SX + CW; cv.height = TOP + (rows - 1) * SY + CH + PAD;
     const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#08121F'); g.addColorStop(1, '#10233B'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
     x.fillStyle = '#F6D58E'; x.font = '600 44px Georgia, serif'; x.textAlign = 'center'; x.fillText('Pêle-mêle du ' + fmt(d, {day:'numeric', month:'long'}) + ' · Aurea Technology', cv.width / 2, 74);
-    const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
     for(let n = 0; n < ids.length; n++){
-      const cx = PAD + (n % cols) * (CW + PAD), cy = TOP + Math.floor(n / cols) * (CH + PAD), im = await load(S.pc[ids[n]]);
+      const cx = PAD + (n % cols) * SX + jx(ids[n]) * .6, cy = TOP + Math.floor(n / cols) * SY + jy(ids[n]) * .6, im = imgs[n], H = cardH[n], ph = phs[n];
       x.save(); x.translate(cx + CW / 2, cy + CH / 2); x.rotate(rot(ids[n]) * Math.PI / 180);
-      x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#F6F3EC'; x.fillRect(-CW / 2, -CH / 2, CW, CH); x.shadowColor = 'transparent';
-      const s = CW - 36; x.fillStyle = '#1b2a3f'; x.fillRect(-CW / 2 + 18, -CH / 2 + 18, s, s);
-      if(im){ const k = Math.max(s / im.width, s / im.height), sw = s / k, sh = s / k; x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, -CW / 2 + 18, -CH / 2 + 18, s, s); }
-      x.fillStyle = '#26323f'; x.font = '600 30px Georgia, serif'; x.textAlign = 'center'; x.fillText(names[ids[n]] || '', 0, CH / 2 - 26);
+      x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#F6F3EC'; x.fillRect(-CW / 2, -H / 2, CW, H); x.shadowColor = 'transparent';
+      x.fillStyle = '#1b2a3f'; x.fillRect(-CW / 2 + 18, -H / 2 + 18, s, ph);
+      if(im) x.drawImage(im, -CW / 2 + 18, -H / 2 + 18, s, ph);
+      x.fillStyle = '#26323f'; x.font = '600 30px Georgia, serif'; x.textAlign = 'center'; x.fillText(names[ids[n]] || '', 0, H / 2 - 26);
       x.restore();
     }
     const a = document.createElement('a'); a.download = 'pele-mele-' + q.q_date + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
@@ -1013,11 +1216,11 @@ async function viewBoard(){
   const hasT = lb.rows.length && lb.rows[0].time_ms !== undefined;
   const top = lb.visible ? lb.rows.filter(r => r.rank <= 3) : [];
   const pod = top.length >= 3 ? [top[1], top[0], top[2]] : [];
-  pane.innerHTML = `${pod.length ? `<div class="podium">${pod.map(r => `<div class="pod p${r.rank} ${r.me ? 'me' : ''}"><div class="medal">${r.rank}</div><div class="pn">${esc(r.name)}</div><div class="pp">${r.points}</div><div class="muted">pts</div></div>`).join('')}</div>` : ''}
+  pane.innerHTML = `${pod.length ? `<div class="podium">${pod.map(r => `<div class="pod p${r.rank} ${r.me ? 'me' : ''}"><div class="medal">${r.rank}</div><div class="pn">${esc(cleanName(r.name))}</div><div class="pp">${r.points}</div><div class="muted">pts</div></div>`).join('')}</div>` : ''}
   <div class="card" style="padding:8px 12px">
     ${lb.visible ? '' : '<p class="muted" style="padding:8px">Le classement général sera dévoilé à la fin du jeu. Voici votre score :</p>'}
     ${lb.rows.length ? `<table><thead><tr>${lb.visible ? '<th>Rang</th>' : ''}<th>Joueur</th><th class="n">Bonnes rép.</th>${hasT ? '<th class="n">Temps</th>' : ''}<th class="n">Points</th></tr></thead><tbody>
-      ${lb.rows.map(r => `<tr class="${r.me ? 'me' : ''}">${lb.visible ? `<td>${r.rank}</td>` : ''}<td>${esc(r.name)}${r.me ? ' (vous)' : ''}</td><td class="n">${r.correct}/${r.answered}</td>${hasT ? `<td class="n">${fmtTot(r.time_ms || 0)}</td>` : ''}<td class="n">${r.points}</td></tr>`).join('')}</tbody></table>`
+      ${lb.rows.map(r => `<tr class="${r.me ? 'me' : ''}">${lb.visible ? `<td>${r.rank}</td>` : ''}<td>${esc(cleanName(r.name))}${r.me ? ' (vous)' : ''}</td><td class="n">${r.correct}/${r.answered}</td>${hasT ? `<td class="n">${fmtTot(r.time_ms || 0)}</td>` : ''}<td class="n">${r.points}</td></tr>`).join('')}</tbody></table>`
       : '<p class="muted" style="padding:8px">Personne n\'a encore répondu : soyez le premier !</p>'}
     ${lb.visible ? '<p class="muted" style="padding:8px;margin:0">En cas d\'égalité : le plus de bonnes réponses, puis le temps cumulé le plus court (colonne Temps, calculé sur les bonnes réponses).</p>' : ''}</div>`;
 }
@@ -1030,12 +1233,12 @@ function viewRules(){
     <li>Une fois la période passée, la case est <b>verrouillée</b> : plus de réponse possible, mais la bonne réponse et l'explication restent consultables. Aucun retour en arrière, y compris pour les inscriptions tardives.</li>
     <li>Une bonne réponse rapporte <b>${st.base_points} points</b>.${has(q => q.multiplier > 1) ? ' Les cases <span class="b x3">×3</span> multiplient les points.' : ''}</li>
     ${has(q => q.speed) ? `<li><span class="b sp">${ic('bolt')} Rapidité</span> Le chrono démarre quand vous découvrez la case : plus vite vous répondez, plus le bonus (jusqu'à <b>+${st.bonus_max}</b>) est grand. Mots mêlés, mots croisés et photo-mystère : le plus rapide gagne le plus.</li>` : ''}
-    ${has(q => q.case_type === 'bonus') ? `<li><span class="b bo">${ic('dice')} Quitte ou double</span> Bonne réponse = gros gain, mauvaise réponse (ou pas de réponse une fois la question découverte) = même montant perdu. La mise est annoncée avant la question.</li>` : ''}
+    ${has(q => q.case_type === 'bonus') ? `<li><span class="b bo">${ic('dice')} Quitte ou double</span> Le nombre de points en jeu est annoncé avant la question : bonne réponse, vous gagnez ces points ; mauvaise réponse (ou pas de réponse une fois la question découverte), vous les perdez.</li>` : ''}
     ${has(q => q.case_type === 'anecdote') ? `<li><span class="b an">${ic('bulb')} Anecdote</span> Une note sur l'entreprise, facultative et sans points.</li>` : ''}
-    ${has(q => q.case_type === 'photo') ? `<li><span class="b ph">${ic('cam')} Défi photo</span> Envoyez une photo (appareil photo ou galerie) : <b>+${st.photo_points} points de participation</b>. Elle sera visible de vos collègues dans le pêle-mêle du jour, que vous pouvez télécharger en une image.</li>` : ''}
+    ${has(q => q.case_type === 'photo') ? `<li><span class="b ph">${ic('cam')} Défi photo</span> Envoyez une photo (appareil photo ou galerie)${st.photo_points > 0 ? ` : <b>+${st.photo_points} points de participation</b>` : ', pour le plaisir : ce défi ne rapporte pas de points'}. Elle sera visible de vos collègues dans le pêle-mêle du jour, que vous pouvez télécharger en une image.</li>` : ''}
     <li>Inscrit·e en retard ? Vous démarrez simplement à 0 point, sur les cases encore ouvertes.</li>
-    <li>En fin de jeu, les lots sont attribués selon le classement et/ou par tirage au sort parmi les meilleurs joueurs.</li>
-    <li>Les accents et les majuscules n'ont pas d'importance dans vos réponses.</li></ul></div>`;
+    <li>En fin de jeu, tout le monde gagne un lot : le 1er du classement général remporte la crêpière, le 2ème le sac à dos, le 3ème l'ensemble barbecue, et tous les suivants un paquet surprise.</li>
+    <li>Les accents et les majuscules n'ont pas d'importance dans vos réponses.</li></ul></div>${lotsBlock(true)}`;
 }
 
 /* ---------- démarrage ---------- */
